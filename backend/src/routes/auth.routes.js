@@ -14,7 +14,7 @@ const router = express.Router();
 
 router.post('/register', authLimiter, registerValidator, validateRequest, authController.register);
 router.post('/login', authLimiter, loginValidator, validateRequest, authController.login);
-router.post('/logout', verifyJWT, authController.logout);
+router.post('/logout', authController.logout);
 router.post('/refresh-token', authController.refreshAccessToken);
 router.post('/forgot-password', authLimiter, forgotPasswordValidator, validateRequest, authController.forgotPassword);
 router.post('/reset-password/:token', authLimiter, resetPasswordValidator, validateRequest, authController.resetPassword);

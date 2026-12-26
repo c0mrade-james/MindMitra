@@ -8,7 +8,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const env = require('../config/env');
 const logger = require('../utils/logger');
 const { accessTokenCookieOptions, refreshTokenCookieOptions, generateTokensForUser } = require('../services/token.service');
-const { sendVerificationEmail, sendPasswordResetEmail } = require('../services/email.service');
+const { sendVerificationEmail, sendPasswordResetEmail, isEmailConfigured } = require('../services/email.service');
 
 const sanitizeUser = (user) => {
   const obj = user.toObject ? user.toObject() : user;
@@ -99,8 +99,33 @@ const login = asyncHandler(async (req, res) => {
     .json(new ApiResponse(StatusCodes.OK, { user: sanitizeUser(user), accessToken }, 'Login successful'));
 });
 
+const getLogoutUserId = (req) => {
+  const authHeader = req.headers.authorization;
+  const tokens = [
+    req.cookies?.refreshToken,
+    authHeader?.startsWith('Bearer') ? authHeader.split(' ')[1] : null,
+    req.cookies?.accessToken,
+  ];
+
+  for (const token of tokens) {
+    if (!token) continue;
+    for (const secret of [env.refreshTokenSecret, env.accessTokenSecret]) {
+      try {
+        const decoded = jwt.verify(token, secret, { ignoreExpiration: true });
+        if (decoded.id) return decoded.id;
+      } catch {
+        // Try the next secret / token.
+      }
+    }
+  }
+  return null;
+};
+
 const logout = asyncHandler(async (req, res) => {
-  await User.findByIdAndUpdate(req.user._id, { $unset: { refreshToken: 1 } });
+  const userId = getLogoutUserId(req);
+  if (userId) {
+    await User.findByIdAndUpdate(userId, { $unset: { refreshToken: 1 } });
+  }
   res
     .clearCookie('accessToken', accessTokenCookieOptions)
     .clearCookie('refreshToken', refreshTokenCookieOptions)
@@ -125,6 +150,10 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
   if (!user || user.refreshToken !== incomingToken) {
     throw new ApiError(StatusCodes.UNAUTHORIZED, 'Refresh token is invalid or has been revoked');
   }
+  if (user.isBanned || !user.isActive) {
+    await User.findByIdAndUpdate(user._id, { $unset: { refreshToken: 1 } });
+    throw new ApiError(StatusCodes.FORBIDDEN, 'This account has been suspended');
+  }
 
   const { accessToken, refreshToken } = await generateTokensForUser(user);
 
@@ -136,23 +165,35 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 });
 
 const forgotPassword = asyncHandler(async (req, res) => {
+  if (!isEmailConfigured()) {
+    throw new ApiError(
+      StatusCodes.SERVICE_UNAVAILABLE,
+      'Email service is not configured. Please contact the administrator.'
+    );
+  }
+
   const { email } = req.body;
   const user = await User.findOne({ email });
+
+  if (!user) {
+    logger.warn('Forgot-password requested for an email that is not registered');
+    if (env.nodeEnv !== 'production') {
+      throw new ApiError(StatusCodes.NOT_FOUND, 'No account is registered with that email address');
+    }
+  }
 
   if (user) {
     const rawToken = user.generatePasswordResetToken();
     await user.save({ validateBeforeSave: false });
     const resetUrl = `${env.clientUrl}/reset-password/${rawToken}`;
 
-    sendPasswordResetEmail(user.email, resetUrl)
-      .then((result) => {
-        if (!result?.sent) {
-          logger.warn(`Password reset email not sent for ${user.email}: ${result?.reason}`);
-        }
-      })
-      .catch((err) => {
-        logger.error(`Unexpected error sending password reset email:`, err.message);
-      });
+    const result = await sendPasswordResetEmail(user.email, resetUrl);
+    if (!result?.sent) {
+      logger.error(`Password reset email failed for ${user.email}: ${result?.reason}`);
+      if (env.nodeEnv !== 'production') {
+        throw new ApiError(StatusCodes.BAD_GATEWAY, `Could not send reset email: ${result?.reason}`);
+      }
+    }
   }
 
   return res.status(StatusCodes.OK).json(

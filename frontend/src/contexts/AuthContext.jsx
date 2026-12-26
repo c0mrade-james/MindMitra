@@ -12,7 +12,7 @@ const decodeJwtExpiryMs = (token) => {
     const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
     const payload = JSON.parse(atob(base64));
     return payload.exp ? payload.exp * 1000 : null;
-  } catch (err) {
+  } catch {
     return null;
   }
 };
@@ -21,6 +21,17 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const refreshTimerRef = useRef(null);
+
+  const clearSession = useCallback(async () => {
+    if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
+    setAccessToken(null);
+    setUser(null);
+    try {
+      await authApi.logout();
+    } catch {
+      // Clear local state even if the server call fails.
+    }
+  }, []);
 
   // Refresh the access token ~1 minute before it actually expires, and keep
   // rescheduling after each successful refresh. Without this, any session
@@ -44,22 +55,32 @@ export const AuthProvider = ({ children }) => {
         const newToken = data.data.accessToken;
         setAccessToken(newToken);
         scheduleRefresh(newToken);
-      } catch (err) {
-        // Refresh token itself is gone (7-day inactivity limit, logged out
-        // elsewhere, etc). Clear local state; the next request will 401 and
-        // the axios interceptor / ProtectedRoute already route back to
-        // /login from there.
-        setAccessToken(null);
-        setUser(null);
+      } catch {
+        await clearSession();
       }
     }, delay);
-  }, []);
+  }, [clearSession]);
 
   useEffect(() => {
     return () => {
       if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    const onSessionExpired = () => {
+      clearSession();
+    };
+    const onTokenRefreshed = (event) => {
+      scheduleRefresh(event.detail.token);
+    };
+    window.addEventListener('auth:session-expired', onSessionExpired);
+    window.addEventListener('auth:token-refreshed', onTokenRefreshed);
+    return () => {
+      window.removeEventListener('auth:session-expired', onSessionExpired);
+      window.removeEventListener('auth:token-refreshed', onTokenRefreshed);
+    };
+  }, [clearSession, scheduleRefresh]);
 
   // On first load, try silent refresh (httpOnly cookie) to restore session
   useEffect(() => {
@@ -71,7 +92,7 @@ export const AuthProvider = ({ children }) => {
         scheduleRefresh(token);
         const me = await authApi.me();
         setUser(me.data.data);
-      } catch (err) {
+      } catch {
         setAccessToken(null);
         setUser(null);
       } finally {
@@ -98,16 +119,9 @@ export const AuthProvider = ({ children }) => {
   }, [scheduleRefresh]);
 
   const logout = useCallback(async () => {
-    try {
-      await authApi.logout();
-    } catch (err) {
-      // ignore — clear client state regardless
-    }
-    if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
-    setAccessToken(null);
-    setUser(null);
+    await clearSession();
     toast.success('Logged out');
-  }, []);
+  }, [clearSession]);
 
   const value = { user, setUser, loading, login, register, logout };
 

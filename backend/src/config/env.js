@@ -10,6 +10,16 @@ for (const key of required) {
   }
 }
 
+const smtpHost = process.env.SMTP_HOST || '';
+const smtpPort = Number(process.env.SMTP_PORT) || 587;
+const smtpUser = process.env.SMTP_USER || '';
+const smtpPass = process.env.SMTP_PASS || '';
+const isGmailSmtp = /gmail\.com$/i.test(smtpHost) || /@gmail\.com$/i.test(smtpUser);
+const emailFrom = process.env.EMAIL_FROM || (smtpUser ? `MindMitra <${smtpUser}>` : 'MindMitra <onboarding@resend.dev>');
+// Gmail rewrites/rejects the From header unless it matches the authenticated
+// account (or a verified "Send mail as" alias), so fall back to SMTP_USER.
+const smtpFrom = process.env.SMTP_FROM || (isGmailSmtp && smtpUser ? `MindMitra <${smtpUser}>` : emailFrom);
+
 module.exports = {
   port: process.env.PORT || 5000,
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -25,10 +35,20 @@ module.exports = {
     apiSecret: process.env.CLOUDINARY_API_SECRET,
   },
   email: {
-  apiKey: process.env.RESEND_API_KEY,
-  from: process.env.EMAIL_FROM || 'MindMitra <onboarding@resend.dev>',
-},
+    apiKey: process.env.RESEND_API_KEY || process.env.EMAIL_API_KEY || '',
+    from: emailFrom,
+    smtp: {
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      requireTLS: smtpPort === 587,
+      user: smtpUser,
+      pass: smtpPass,
+      from: smtpFrom,
+    },
+  },
   geminiApiKey: process.env.GEMINI_API_KEY,
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
   rateLimit: {
     windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
     max: Number(process.env.RATE_LIMIT_MAX) || 200,

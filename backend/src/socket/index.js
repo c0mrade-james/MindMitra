@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const { Server } = require('socket.io');
 const env = require('../config/env');
 const logger = require('../utils/logger');
+const User = require('../models/User.model');
 
 let io;
 const userSocketMap = new Map(); // userId -> socketId
@@ -14,14 +15,17 @@ const initSocket = (httpServer) => {
     maxHttpBufferSize: 5e6,
   });
 
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     try {
       const token = socket.handshake.auth?.token;
       if (!token) return next(new Error('Authentication required'));
       const decoded = jwt.verify(token, env.accessTokenSecret);
+      const user = await User.findById(decoded.id).select('isBanned isActive');
+      if (!user) return next(new Error('User no longer exists'));
+      if (user.isBanned || !user.isActive) return next(new Error('Account suspended'));
       socket.userId = decoded.id;
       next();
-    } catch (err) {
+    } catch {
       next(new Error('Invalid socket token'));
     }
   });

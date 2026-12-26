@@ -5,7 +5,29 @@ const EmergencyAlert = require('../models/EmergencyAlert.model');
 const ApiResponse = require('../utils/ApiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 const { getChatReply, getChatReplyStream } = require('../services/chat.service');
+const { getRecommendedCounselors, buildCounselorContext } = require('../services/counselorMatch.service');
 const logger = require('../utils/logger');
+
+const resolveCounselorMatch = async (user, message, history, body = {}) => {
+  try {
+    const matchResult = await getRecommendedCounselors(user, {
+      message,
+      history,
+      latitude: body.latitude,
+      longitude: body.longitude,
+      city: body.city,
+    });
+    const active = matchResult.shouldRecommend && matchResult.counselors.length > 0;
+    return {
+      counselors: active ? matchResult.counselors : [],
+      concerns: matchResult.concerns,
+      systemContext: active ? buildCounselorContext(matchResult) : '',
+    };
+  } catch (err) {
+    logger.error('Counselor matching failed', err.message);
+    return { counselors: [], concerns: [], systemContext: '' };
+  }
+};
 
 const sendMessage = asyncHandler(async (req, res) => {
   const { message, sessionId } = req.body;
@@ -16,10 +38,11 @@ const sendMessage = asyncHandler(async (req, res) => {
     chat = await ChatHistory.create({ user: req.user._id, sessionId: activeSessionId, messages: [] });
   }
 
-  const { reply, emergency } = await getChatReply(message, chat.messages);
+  const match = await resolveCounselorMatch(req.user, message, chat.messages, req.body);
+  const { reply, emergency } = await getChatReply(message, chat.messages, { systemContext: match.systemContext });
 
   chat.messages.push({ role: 'user', content: message, flagged: emergency });
-  chat.messages.push({ role: 'ai', content: reply });
+  chat.messages.push({ role: 'ai', content: reply || 'I understand. Could you tell me more?' });
   if (emergency) chat.emergencyTriggered = true;
   await chat.save();
 
@@ -31,7 +54,11 @@ const sendMessage = asyncHandler(async (req, res) => {
     });
   }
 
-  res.status(StatusCodes.OK).json(new ApiResponse(StatusCodes.OK, { sessionId: activeSessionId, reply, emergency }, 'Message sent'));
+  res.status(StatusCodes.OK).json(new ApiResponse(
+    StatusCodes.OK,
+    { sessionId: activeSessionId, reply, emergency, counselors: match.counselors, concerns: match.concerns },
+    'Message sent'
+  ));
 });
 
 const streamMessage = async (req, res) => {
@@ -46,6 +73,7 @@ const streamMessage = async (req, res) => {
 
     // Detect emergency before streaming so the frontend knows immediately
     const emergency = require('../utils/constants').detectEmergency(message);
+    const match = await resolveCounselorMatch(req.user, message, chat.messages, req.body);
 
     // Set SSE headers
     res.setHeader('Content-Type', 'text/event-stream');
@@ -55,7 +83,13 @@ const streamMessage = async (req, res) => {
     res.flushHeaders();
 
     // Send initial event with metadata
-    res.write(`data: ${JSON.stringify({ type: 'start', sessionId: activeSessionId, emergency })}\n\n`);
+    res.write(`data: ${JSON.stringify({
+      type: 'start',
+      sessionId: activeSessionId,
+      emergency,
+      counselors: match.counselors,
+      concerns: match.concerns,
+    })}\n\n`);
     if (typeof res.flush === 'function') res.flush();
 
     if (emergency) {
@@ -68,19 +102,21 @@ const streamMessage = async (req, res) => {
 
     // Stream the AI response
     let fullReply = '';
-    for await (const event of getChatReplyStream(message, chat.messages)) {
+    for await (const event of getChatReplyStream(message, chat.messages, { systemContext: match.systemContext })) {
+      if (event.chunk) {
+        fullReply += event.chunk;
+        res.write(`data: ${JSON.stringify({ type: 'chunk', content: event.chunk })}\n\n`);
+        if (typeof res.flush === 'function') res.flush();
+      }
       if (event.done) {
         fullReply = event.fullReply || fullReply;
         break;
       }
-      fullReply += event.chunk;
-      res.write(`data: ${JSON.stringify({ type: 'chunk', content: event.chunk })}\n\n`);
-      if (typeof res.flush === 'function') res.flush();
     }
 
     // Save the complete message to DB
     chat.messages.push({ role: 'user', content: message, flagged: emergency });
-    chat.messages.push({ role: 'ai', content: fullReply });
+    chat.messages.push({ role: 'ai', content: fullReply || 'I understand. Could you tell me more?' });
     if (emergency) chat.emergencyTriggered = true;
     await chat.save();
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Save } from 'lucide-react';
+import { Save, MapPin } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { userApi } from '../../services/user.api';
 import { authApi } from '../../services/auth.api';
@@ -11,15 +11,23 @@ import TextArea from '../../components/forms/TextArea';
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MODES = ['online', 'offline', 'phone'];
 
+const parseCoord = (value) => {
+  if (value === '' || value === null || value === undefined) return null;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : null;
+};
+
 const CounselorProfile = () => {
-  const { user, setUser } = useAuth();
+  const { setUser } = useAuth();
   const [form, setForm] = useState({
     qualification: '', specialization: '', yearsOfExperience: 0, languages: '', bio: '',
     consultationModes: [], workingDays: [], workingHours: { start: '09:00', end: '17:00' },
     slotDurationMinutes: 30, consultationFee: 0, phone: '', officeLocation: '', meetingLink: '',
+    city: '', state: '', pincode: '', latitude: '', longitude: '',
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => {
     authApi.me().then((res) => {
@@ -30,6 +38,11 @@ const CounselorProfile = () => {
         specialization: (p.specialization || []).join(', '),
         languages: (p.languages || []).join(', '),
         workingHours: p.workingHours || { start: '09:00', end: '17:00' },
+        city: p.city || '',
+        state: p.state || '',
+        pincode: p.pincode || '',
+        latitude: p.latitude ?? '',
+        longitude: p.longitude ?? '',
       }));
     }).finally(() => setLoading(false));
   }, []);
@@ -39,6 +52,45 @@ const CounselorProfile = () => {
       ...f,
       [field]: f[field].includes(value) ? f[field].filter((v) => v !== value) : [...f[field], value],
     }));
+  };
+
+  const handleUseCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      toast.error('Location is not supported in this browser');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        let detected = {};
+        try {
+          const geo = await userApi.reverseGeocode(latitude, longitude);
+          detected = geo.data?.data || {};
+        } catch {
+          // Coordinates still work for distance matching without a city name.
+        }
+        setForm((f) => ({
+          ...f,
+          latitude,
+          longitude,
+          ...(detected.city ? { city: detected.city } : {}),
+          ...(detected.state ? { state: detected.state } : {}),
+          ...(detected.pincode ? { pincode: detected.pincode } : {}),
+        }));
+        toast.success(
+          detected.city
+            ? `Location set to ${detected.city} — save profile to apply`
+            : 'Location captured — save profile to apply'
+        );
+        setLocating(false);
+      },
+      () => {
+        setLocating(false);
+        toast.error('Could not access your location');
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 }
+    );
   };
 
   const handleSave = async (e) => {
@@ -52,6 +104,8 @@ const CounselorProfile = () => {
         yearsOfExperience: Number(form.yearsOfExperience),
         slotDurationMinutes: Number(form.slotDurationMinutes),
         consultationFee: Number(form.consultationFee),
+        latitude: parseCoord(form.latitude),
+        longitude: parseCoord(form.longitude),
       };
       const res = await userApi.updateMyCounselorProfile(payload);
       setUser(res.data.data);
@@ -117,6 +171,23 @@ const CounselorProfile = () => {
           <div className="grid sm:grid-cols-2 gap-4">
             <Input label="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
             <Input label="Office location" value={form.officeLocation} onChange={(e) => setForm({ ...form, officeLocation: e.target.value })} />
+          </div>
+          <div className="grid sm:grid-cols-3 gap-4">
+            <Input label="City" placeholder="e.g. Noida" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+            <Input label="State" placeholder="e.g. Uttar Pradesh" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} />
+            <Input label="Pincode" placeholder="e.g. 201301" value={form.pincode} onChange={(e) => setForm({ ...form, pincode: e.target.value })} />
+          </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Input label="Latitude (for distance matching)" type="number" step="any" placeholder="e.g. 28.5355" value={form.latitude} onChange={(e) => setForm({ ...form, latitude: e.target.value })} />
+            <Input label="Longitude (for distance matching)" type="number" step="any" placeholder="e.g. 77.3910" value={form.longitude} onChange={(e) => setForm({ ...form, longitude: e.target.value })} />
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={handleUseCurrentLocation} disabled={locating} className="btn btn-sm bg-white dark:bg-teal-900 border border-teal-600/20 text-teal-700 dark:text-white rounded-xl gap-1.5">
+              <MapPin className="w-4 h-4" /> {locating ? 'Locating…' : 'Use my current location'}
+            </button>
+            <p className="text-xs text-teal-600/60">
+              {locating ? 'Detecting your city and coordinates…' : 'City/state are used for nearest matching; GPS coordinates give exact distance.'}
+            </p>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <Input label="Online meeting link" value={form.meetingLink} onChange={(e) => setForm({ ...form, meetingLink: e.target.value })} />

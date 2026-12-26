@@ -11,4 +11,5 @@ export const appointmentApi = {
   complete: (id) => axiosInstance.patch(`/appointments/${id}/complete`),
   rate: (id, data) => axiosInstance.post(`/appointments/${id}/rate`, data),
   getAll: () => axiosInstance.get('/appointments'),
+  reschedule: (id, data) => axiosInstance.patch(`/appointments/${id}/reschedule`, data),
 };

@@ -97,8 +97,11 @@ Required:
 
 Optional (services work without them for local dev):
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` - Image uploads
-- `EMAIL_API_KEY` (Resend) - Email notifications
+- `RESEND_API_KEY` (or `EMAIL_API_KEY`) - Email via Resend
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` - Email via SMTP (e.g. Gmail app password)
+- `EMAIL_FROM` - Sender address used with Resend (for Gmail SMTP the auth user is used automatically)
 - `GEMINI_API_KEY` - AI chat assistant
+- `CLIENT_URL` - Frontend URL used to build email verification/reset links
 
 ## WebRTC Session Fix
 

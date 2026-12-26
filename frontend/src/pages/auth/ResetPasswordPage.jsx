@@ -9,11 +9,14 @@ const ResetPasswordPage = () => {
   const { token } = useParams();
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const onSubmit = async (e) => {
     e.preventDefault();
     if (password.length < 8) return toast.error('Password must be at least 8 characters');
+    if (!/\d/.test(password)) return toast.error('Password must contain a number');
+    if (password !== confirmPassword) return toast.error('Passwords do not match');
     setSubmitting(true);
     try {
       await authApi.resetPassword(token, password);
@@ -37,7 +40,8 @@ const ResetPasswordPage = () => {
           <h1 className="font-display text-2xl font-semibold text-teal-900 mb-1">Set a new password</h1>
           <p className="text-sm text-teal-700/70 mb-6">Choose something you haven't used before.</p>
           <form onSubmit={onSubmit} className="space-y-4">
-            <Input label="New password" type="password" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <Input label="New password" type="password" placeholder="At least 8 characters, include a number" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <Input label="Confirm new password" type="password" placeholder="Repeat your new password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
             <button type="submit" disabled={submitting} className="btn w-full bg-teal-600 hover:bg-teal-700 text-white border-none rounded-xl">
               {submitting ? <span className="loading loading-spinner loading-sm" /> : 'Reset password'}
             </button>

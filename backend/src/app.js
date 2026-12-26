@@ -17,7 +17,6 @@ const env = require('./config/env');
 const app = express();
 
 app.set('trust proxy', 1); // needed on Render for secure cookies / rate-limit IP detection
-
 app.use(helmet());
 app.use(cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));

@@ -9,6 +9,7 @@ export const userApi = {
   updateMyProfile: (data) => axiosInstance.patch('/users/me/profile', data),
   getMyAssignedStudents: () => axiosInstance.get('/users/me/assigned-students'),
   updateMyCounselorProfile: (data) => axiosInstance.patch('/users/me/counselor-profile', data),
+  reverseGeocode: (latitude, longitude) => axiosInstance.get('/users/reverse-geocode', { params: { latitude, longitude } }),
   getCounselors: () => axiosInstance.get('/users/counselors'),
   getCounselorAvailability: (id, date) => axiosInstance.get(`/users/counselors/${id}/availability`, { params: { date } }),
 };

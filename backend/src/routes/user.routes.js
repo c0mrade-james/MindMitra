@@ -11,6 +11,7 @@ router.use(verifyJWT);
 router.patch('/me/profile', controller.updateMyProfile);
 router.patch('/me/counselor-profile', authorizeRoles(ROLES.COUNSELOR), controller.updateMyCounselorProfile);
 router.get('/me/assigned-students', authorizeRoles(ROLES.COUNSELOR), controller.getMyAssignedStudents);
+router.get('/reverse-geocode', controller.reverseGeocode);
 router.get('/counselors', controller.getCounselorDirectory);
 router.get('/counselors/:id/availability', controller.getCounselorAvailability);
 router.get('/counselors/:id', controller.getCounselorProfile);

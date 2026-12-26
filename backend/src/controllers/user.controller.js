@@ -7,6 +7,8 @@ const ApiResponse = require('../utils/ApiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 const { sanitizeUser } = require('./auth.controller');
 const { getAvailableSlots } = require('../services/availability.service');
+const { resolveStudentLocation, computeProximity } = require('../services/counselorMatch.service');
+const { reverseGeocodeCoordinates } = require('../services/geocode.service');
 
 // --- Admin: manage all users ---
 const getAllUsers = asyncHandler(async (req, res) => {
@@ -72,14 +74,25 @@ const getCounselorDirectory = asyncHandler(async (req, res) => {
   ]);
   const ratingMap = {};
   ratings.forEach((r) => { ratingMap[String(r._id)] = r; });
-  const enriched = counselors.map((c) => ({
-    ...c,
-    counselorProfile: {
-      ...(c.counselorProfile || {}),
-      averageRating: ratingMap[String(c._id)] ? Number(ratingMap[String(c._id)].avgRating.toFixed(2)) : 0,
-      ratingCount: ratingMap[String(c._id)] ? ratingMap[String(c._id)].ratingCount : 0,
-    },
-  }));
+  const studentLocation = resolveStudentLocation(req.user, {
+    latitude: req.query.latitude,
+    longitude: req.query.longitude,
+    city: req.query.city,
+  });
+  const enriched = counselors.map((c) => {
+    const proximity = computeProximity(c.counselorProfile || {}, studentLocation, c.college);
+    return {
+      ...c,
+      counselorProfile: {
+        ...(c.counselorProfile || {}),
+        averageRating: ratingMap[String(c._id)] ? Number(ratingMap[String(c._id)].avgRating.toFixed(2)) : 0,
+        ratingCount: ratingMap[String(c._id)] ? ratingMap[String(c._id)].ratingCount : 0,
+        distanceKm: proximity.distanceKm,
+        locationText: proximity.locationText,
+        sameCity: proximity.sameCity,
+      },
+    };
+  });
 
   res.status(StatusCodes.OK).json(new ApiResponse(StatusCodes.OK, enriched, 'Counselors fetched'));
 });
@@ -121,11 +134,25 @@ const updateMyCounselorProfile = asyncHandler(async (req, res) => {
   const allowedFields = [
     'photoUrl', 'qualification', 'specialization', 'yearsOfExperience', 'languages', 'bio',
     'consultationModes', 'workingDays', 'workingHours', 'slotDurationMinutes',
-    'consultationFee', 'phone', 'officeLocation', 'meetingLink',
+    'consultationFee', 'phone', 'officeLocation', 'city', 'state', 'pincode',
+    'latitude', 'longitude', 'meetingLink',
   ];
   const update = {};
   allowedFields.forEach((f) => {
-    if (req.body[f] !== undefined) update[`counselorProfile.${f}`] = req.body[f];
+    if (req.body[f] !== undefined) {
+      let value = req.body[f];
+      if (f === 'latitude' || f === 'longitude') {
+        if (value === '' || value === null) {
+          value = null;
+        } else {
+          value = Number(value);
+          if (!Number.isFinite(value)) throw new ApiError(StatusCodes.BAD_REQUEST, 'Invalid location coordinates');
+          if (f === 'latitude' && (value < -90 || value > 90)) throw new ApiError(StatusCodes.BAD_REQUEST, 'Invalid latitude');
+          if (f === 'longitude' && (value < -180 || value > 180)) throw new ApiError(StatusCodes.BAD_REQUEST, 'Invalid longitude');
+        }
+      }
+      update[`counselorProfile.${f}`] = value;
+    }
   });
 
   const user = await User.findByIdAndUpdate(req.user._id, { $set: update }, { new: true });
@@ -142,18 +169,67 @@ const getMyAssignedStudents = asyncHandler(async (req, res) => {
   res.status(StatusCodes.OK).json(new ApiResponse(StatusCodes.OK, students, 'Assigned students fetched'));
 });
 
+// --- Resolve city/state/pincode from GPS coordinates ---
+const reverseGeocode = asyncHandler(async (req, res) => {
+  const latitude = Number(req.query.latitude);
+  const longitude = Number(req.query.longitude);
+  if (
+    !Number.isFinite(latitude) || latitude < -90 || latitude > 90
+    || !Number.isFinite(longitude) || longitude < -180 || longitude > 180
+  ) {
+    throw new ApiError(StatusCodes.BAD_REQUEST, 'Valid latitude and longitude are required');
+  }
+
+  const result = await reverseGeocodeCoordinates(latitude, longitude);
+  if (!result || (!result.city && !result.state)) {
+    throw new ApiError(StatusCodes.BAD_GATEWAY, 'Could not determine your city from GPS coordinates');
+  }
+  res.status(StatusCodes.OK).json(new ApiResponse(StatusCodes.OK, result, 'Location resolved'));
+});
+
 // --- Self profile ---
 const updateMyProfile = asyncHandler(async (req, res) => {
-  const { name, college, avatarUrl } = req.body;
-  const user = await User.findByIdAndUpdate(
-    req.user._id,
-    { ...(name && { name }), ...(college !== undefined && { college }), ...(avatarUrl && { avatarUrl }) },
-    { new: true }
-  );
+  const { name, college, avatarUrl, location } = req.body;
+  const update = {
+    ...(name && { name }),
+    ...(college !== undefined && { college }),
+    ...(avatarUrl && { avatarUrl }),
+  };
+
+  if (location && typeof location === 'object') {
+    const savedLocation = req.user.location?.toObject ? req.user.location.toObject() : (req.user.location || {});
+    const nextLocation = {
+      city: savedLocation.city || '',
+      state: savedLocation.state || '',
+      pincode: savedLocation.pincode || '',
+      latitude: savedLocation.latitude ?? null,
+      longitude: savedLocation.longitude ?? null,
+    };
+    if (location.city !== undefined) nextLocation.city = String(location.city || '').trim();
+    if (location.state !== undefined) nextLocation.state = String(location.state || '').trim();
+    if (location.pincode !== undefined) nextLocation.pincode = String(location.pincode || '').trim();
+    for (const field of ['latitude', 'longitude']) {
+      if (location[field] !== undefined) {
+        if (location[field] === '' || location[field] === null) {
+          nextLocation[field] = null;
+        } else {
+          const value = Number(location[field]);
+          if (!Number.isFinite(value)) throw new ApiError(StatusCodes.BAD_REQUEST, 'Invalid location coordinates');
+          if (field === 'latitude' && (value < -90 || value > 90)) throw new ApiError(StatusCodes.BAD_REQUEST, 'Invalid latitude');
+          if (field === 'longitude' && (value < -180 || value > 180)) throw new ApiError(StatusCodes.BAD_REQUEST, 'Invalid longitude');
+          nextLocation[field] = value;
+        }
+      }
+    }
+    update.location = nextLocation;
+  }
+
+  const user = await User.findByIdAndUpdate(req.user._id, { $set: update }, { new: true });
   res.status(StatusCodes.OK).json(new ApiResponse(StatusCodes.OK, sanitizeUser(user), 'Profile updated'));
 });
 
 module.exports = {
   getAllUsers, getUserById, updateUserRole, toggleBanUser, deleteUser, updateMyProfile, getMyAssignedStudents,
   getCounselorDirectory, getCounselorProfile, getCounselorAvailability, updateMyCounselorProfile,
+  reverseGeocode,
 };

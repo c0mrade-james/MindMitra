@@ -14,6 +14,13 @@ const userSchema = new mongoose.Schema(
 
     avatarUrl: { type: String, default: '' },
     college: { type: String, default: '' },
+    location: {
+      city: { type: String, default: '', trim: true },
+      state: { type: String, default: '', trim: true },
+      pincode: { type: String, default: '', trim: true },
+      latitude: { type: Number, default: null },
+      longitude: { type: Number, default: null },
+    },
 
     isEmailVerified: { type: Boolean, default: false },
     emailVerificationToken: { type: String, select: false },
@@ -53,6 +60,11 @@ const userSchema = new mongoose.Schema(
       consultationFee: { type: Number, default: 0 },
       phone: { type: String, default: '' },
       officeLocation: { type: String, default: '' },
+      city: { type: String, default: '', trim: true },
+      state: { type: String, default: '', trim: true },
+      pincode: { type: String, default: '', trim: true },
+      latitude: { type: Number, default: null },
+      longitude: { type: Number, default: null },
       meetingLink: { type: String, default: '' },
     },
   },
