@@ -38,7 +38,7 @@ const ResetPasswordPage = () => {
         </Link>
         <div className="bg-sand-50 dark:bg-ink-800 rounded-3xl shadow-soft dark:shadow-none dark:ring-1 dark:ring-white/[0.06] p-8">
           <h1 className="font-display text-2xl font-semibold text-teal-900 dark:text-sage-50 mb-1">Set a new password</h1>
-          <p className="text-sm text-teal-700/70 dark:text-sage-400 mb-6">Choose something you haven't used before.</p>
+          <p className="text-sm text-teal-700/70 dark:text-sage-300 mb-6">Choose something you haven't used before.</p>
           <form onSubmit={onSubmit} className="space-y-4">
             <Input label="New password" type="password" placeholder="At least 8 characters, include a number" value={password} onChange={(e) => setPassword(e.target.value)} required />
             <Input label="Confirm new password" type="password" placeholder="Repeat your new password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />

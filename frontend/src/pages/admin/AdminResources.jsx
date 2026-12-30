@@ -93,9 +93,9 @@ const AdminResources = () => {
             <Card key={r._id} className="flex items-center justify-between">
               <div>
                 <p className="font-semibold text-sm text-teal-900 dark:text-sage-50">{r.title}</p>
-                <p className="text-xs text-teal-600/60 dark:text-sage-400 capitalize">{r.type} · {r.downloadCount} downloads</p>
+                <p className="text-xs text-teal-600/60 dark:text-sage-300 capitalize">{r.type} · {r.downloadCount} downloads</p>
               </div>
-              <button onClick={() => handleDelete(r._id)} className="text-teal-600/50 dark:text-sage-500 hover:text-clay-600 dark:hover:text-[#f0a58d]"><Trash2 className="w-4 h-4" /></button>
+              <button onClick={() => handleDelete(r._id)} className="text-teal-600/50 dark:text-sage-400 hover:text-clay-600 dark:hover:text-[#f0a58d]"><Trash2 className="w-4 h-4" /></button>
             </Card>
           ))}
         </div>

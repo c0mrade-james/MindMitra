@@ -52,7 +52,7 @@ const ResourcesPage = () => {
 
       <form onSubmit={handleSearch} className="flex gap-2 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-teal-600/50 dark:text-sage-500" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-teal-600/50 dark:text-sage-400" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -87,12 +87,12 @@ const ResourcesPage = () => {
                   </div>
                   <div className="min-w-0">
                     <p className="font-semibold text-sm text-teal-900 dark:text-sage-100 truncate">{r.title}</p>
-                    <p className="text-xs text-teal-600/70 dark:text-sage-400 mb-2 line-clamp-2">{r.description}</p>
+                    <p className="text-xs text-teal-600/70 dark:text-sage-300 mb-2 line-clamp-2">{r.description}</p>
                     <div className="flex items-center gap-3 text-xs">
                       <button onClick={() => handleDownload(r)} className="flex items-center gap-1 text-teal-600 dark:text-sage-300 hover:underline">
                         <Download className="w-3.5 h-3.5" /> Download
                       </button>
-                      <button onClick={() => handleBookmark(r)} className="flex items-center gap-1 text-teal-600/70 dark:text-sage-400 hover:text-teal-700 dark:hover:text-sage-100">
+                      <button onClick={() => handleBookmark(r)} className="flex items-center gap-1 text-teal-600/70 dark:text-sage-300 hover:text-teal-700 dark:hover:text-sage-100">
                         <Bookmark className="w-3.5 h-3.5" /> Save
                       </button>
                     </div>

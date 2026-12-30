@@ -146,7 +146,7 @@ const CounselorProfile = () => {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-sm font-semibold text-teal-900 dark:text-sage-100">Profile summary</p>
-            <p className="text-xs text-teal-600/70 dark:text-sage-400 mt-0.5">Your rating and specialization keywords are shown to students.</p>
+            <p className="text-xs text-teal-600/70 dark:text-sage-300 mt-0.5">Your rating and specialization keywords are shown to students.</p>
           </div>
           <div className="flex items-center gap-1.5 text-sm">
             <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
@@ -161,7 +161,7 @@ const CounselorProfile = () => {
         <div className="mt-4">
           <p className="text-xs font-medium text-teal-700 dark:text-sage-300 mb-2">Specializes in</p>
           {form.specialization.length === 0 ? (
-            <p className="text-xs text-teal-600/60 dark:text-sage-400">No specialization keywords selected yet.</p>
+            <p className="text-xs text-teal-600/60 dark:text-sage-300">No specialization keywords selected yet.</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {form.specialization.map((s) => (
@@ -192,7 +192,7 @@ const CounselorProfile = () => {
                 </button>
               ))}
             </div>
-            <p className="text-xs text-teal-600/60 dark:text-sage-400">
+            <p className="text-xs text-teal-600/60 dark:text-sage-300">
               Select topics you help with — e.g. anxiety, depression, exam stress.
             </p>
           </div>
@@ -236,7 +236,7 @@ const CounselorProfile = () => {
               <input type="time" value={form.workingHours.end} onChange={(e) => setForm({ ...form, workingHours: { ...form.workingHours, end: e.target.value } })} className="focus-ring rounded-xl border border-teal-600/20 dark:border-white/10 bg-white dark:bg-ink-850 px-3 py-2 text-sm" />
             </div>
           </div>
-          <p className="text-xs text-teal-600/60 dark:text-sage-400">Each session slot is 30 minutes.</p>
+          <p className="text-xs text-teal-600/60 dark:text-sage-300">Each session slot is 30 minutes.</p>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <Input label="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
@@ -255,7 +255,7 @@ const CounselorProfile = () => {
             <button type="button" onClick={handleUseCurrentLocation} disabled={locating} className="btn btn-sm bg-white dark:bg-ink-900 border border-teal-600/20 dark:border-white/10 text-teal-700 dark:text-sage-100 rounded-xl gap-1.5">
               <MapPin className="w-4 h-4" /> {locating ? 'Locating…' : 'Use my current location'}
             </button>
-            <p className="text-xs text-teal-600/60 dark:text-sage-400">
+            <p className="text-xs text-teal-600/60 dark:text-sage-300">
               {locating ? 'Detecting your city and coordinates…' : 'City/state are used for nearest matching; GPS coordinates give exact distance.'}
             </p>
           </div>

@@ -239,7 +239,7 @@ const PaymentPage = () => {
             </div>
           )}
 
-          <div className="flex items-start gap-2 text-xs text-teal-600/70 dark:text-sage-400">
+          <div className="flex items-start gap-2 text-xs text-teal-600/70 dark:text-sage-300">
             <ShieldCheck className="w-4 h-4 flex-shrink-0" />
             <p>This is a demo payment flow; no real money is charged. Your appointment is confirmed only after payment.</p>
           </div>

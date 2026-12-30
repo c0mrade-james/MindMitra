@@ -77,11 +77,11 @@ const JournalPage = () => {
         <div className="space-y-3">
           {journals.map((j) => (
             <Card key={j._id} className="relative">
-              <button onClick={() => handleDelete(j._id)} className="absolute top-4 right-4 text-teal-600/40 dark:text-sage-500 hover:text-clay-500 dark:hover:text-[#f0a58d]">
+              <button onClick={() => handleDelete(j._id)} className="absolute top-4 right-4 text-teal-600/40 dark:text-sage-400 hover:text-clay-500 dark:hover:text-[#f0a58d]">
                 <Trash2 className="w-4 h-4" />
               </button>
               <p className="font-display font-semibold text-teal-900 dark:text-sage-100 pr-8">{j.title}</p>
-              <p className="text-xs text-teal-600/60 dark:text-sage-400 mb-2">{new Date(j.createdAt).toLocaleDateString()}</p>
+              <p className="text-xs text-teal-600/60 dark:text-sage-300 mb-2">{new Date(j.createdAt).toLocaleDateString()}</p>
               <p className="text-sm text-teal-800/80 dark:text-sage-300 whitespace-pre-wrap">{j.content}</p>
             </Card>
           ))}

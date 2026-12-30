@@ -10,7 +10,7 @@ const TrendChart = ({ data, dataKey, xKey = 'date', color, height = 220, yDomain
   const { isDark } = useTheme();
 
   if (!data || data.length === 0) {
-    return <p className="text-sm text-teal-600/60 dark:text-sage-400 py-10 text-center">Not enough data yet to show a trend.</p>;
+    return <p className="text-sm text-teal-600/60 dark:text-sage-300 py-10 text-center">Not enough data yet to show a trend.</p>;
   }
 
   const axisTick = { fontSize: 11, fill: isDark ? '#88aaa4' : '#1F4B43' };

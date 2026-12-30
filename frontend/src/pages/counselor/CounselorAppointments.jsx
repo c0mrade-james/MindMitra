@@ -11,7 +11,7 @@ const statusStyle = {
   pending: 'bg-amber-500/10 dark:bg-amber-400/10 text-amber-600 dark:text-amber-300',
   approved: 'bg-teal-600/10 dark:bg-sage-400/10 text-teal-700 dark:text-sage-300',
   completed: 'bg-teal-600/20 dark:bg-sage-400/15 text-teal-800 dark:text-sage-100',
-  cancelled: 'bg-teal-600/5 dark:bg-white/[0.03] text-teal-600/50 dark:text-sage-500',
+  cancelled: 'bg-teal-600/5 dark:bg-white/[0.03] text-teal-600/50 dark:text-sage-400',
   rejected: 'bg-clay-500/10 dark:bg-[#e08b72]/10 text-clay-600 dark:text-[#e08b72]',
 };
 
@@ -60,8 +60,8 @@ const CounselorAppointments = () => {
             <div className="flex items-start justify-between flex-wrap gap-3 mb-3">
               <div>
                 <p className="font-semibold text-teal-900 dark:text-sage-100">{a.student?.name}</p>
-                <p className="text-xs text-teal-600/70 dark:text-sage-400">{new Date(a.preferredDate).toLocaleDateString()} · {a.timeSlot}</p>
-                <p className="text-xs text-teal-600/70 dark:text-sage-400 mt-1">Mode: {a.consultationMode || 'N/A'}</p>
+                <p className="text-xs text-teal-600/70 dark:text-sage-300">{new Date(a.preferredDate).toLocaleDateString()} · {a.timeSlot}</p>
+                <p className="text-xs text-teal-600/70 dark:text-sage-300 mt-1">Mode: {a.consultationMode || 'N/A'}</p>
                 <p className="text-sm text-teal-800/70 dark:text-sage-300 mt-1">{a.reason}</p>
               </div>
               <span className={`text-xs px-2.5 py-1 rounded-full capitalize font-medium ${statusStyle[a.status]}`}>{a.status}</span>

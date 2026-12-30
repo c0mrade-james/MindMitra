@@ -286,7 +286,7 @@ const ChatPage = () => {
           </div>
           <div>
             <h1 className="font-display font-semibold text-teal-900 dark:text-sage-100">AI Mental Health Assistant</h1>
-            <p className="text-xs text-teal-600/70 dark:text-sage-400">Not a replacement for professional care</p>
+            <p className="text-xs text-teal-600/70 dark:text-sage-300">Not a replacement for professional care</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -326,7 +326,7 @@ const ChatPage = () => {
                   }`}
                 >
                   <p className="truncate">{s.lastMessage || 'New conversation'}</p>
-                  <p className="text-xs text-teal-600/60 dark:text-sage-500">
+                  <p className="text-xs text-teal-600/60 dark:text-sage-400">
                     {new Date(s.updatedAt).toLocaleString()}
                   </p>
                 </button>

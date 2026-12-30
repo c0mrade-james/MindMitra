@@ -50,7 +50,7 @@ const RegisterPage = () => {
 
         <div className="bg-sand-50 dark:bg-ink-800 rounded-3xl shadow-soft dark:shadow-none dark:ring-1 dark:ring-white/[0.06] p-8">
           <h1 className="font-display text-2xl font-semibold text-teal-900 dark:text-sage-50 mb-1">Create your account</h1>
-          <p className="text-sm text-teal-700/70 dark:text-sage-400 mb-6">Takes less than a minute.</p>
+          <p className="text-sm text-teal-700/70 dark:text-sage-300 mb-6">Takes less than a minute.</p>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input label="Full name" placeholder="Ananya Sharma" error={errors.name?.message} {...register('name')} />
@@ -64,7 +64,7 @@ const RegisterPage = () => {
                 <option value="volunteer">Volunteer</option>
                 <option value="counselor">Counselor</option>
               </select>
-              <p className="text-xs text-teal-600/60 dark:text-sage-400">Admin accounts are provisioned separately by the institution.</p>
+              <p className="text-xs text-teal-600/60 dark:text-sage-300">Admin accounts are provisioned separately by the institution.</p>
             </div>
 
             <button type="submit" disabled={submitting} className="btn w-full bg-teal-600 dark:bg-sage-400 hover:bg-teal-700 dark:hover:bg-sage-300 text-white dark:text-ink-950 border-none rounded-xl">
@@ -72,7 +72,7 @@ const RegisterPage = () => {
             </button>
           </form>
 
-          <p className="text-center text-sm text-teal-700/70 dark:text-sage-400 mt-6">
+          <p className="text-center text-sm text-teal-700/70 dark:text-sage-300 mt-6">
             Already have an account?{' '}
             <Link to="/login" className="text-teal-600 dark:text-sage-300 font-semibold hover:underline">Log in</Link>
           </p>

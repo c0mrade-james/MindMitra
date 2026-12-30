@@ -28,7 +28,7 @@ const RecommendationCard = ({ recommendation }) => {
       </div>
       <div className="min-w-0 flex-1">
         <p className="font-semibold text-sm text-teal-900 dark:text-sage-50">{recommendation.title}</p>
-        <p className="text-xs text-teal-700/70 dark:text-sage-400 mt-1 leading-relaxed">{recommendation.description}</p>
+        <p className="text-xs text-teal-700/70 dark:text-sage-300 mt-1 leading-relaxed">{recommendation.description}</p>
         {recommendation.action && (
           <Link to={recommendation.action.link} className="inline-flex items-center gap-1 text-xs font-semibold text-teal-600 dark:text-sage-300 hover:underline mt-2">
             {recommendation.action.label} <ArrowRight className="w-3 h-3" />

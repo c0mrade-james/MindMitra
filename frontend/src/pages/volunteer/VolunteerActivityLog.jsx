@@ -25,7 +25,7 @@ const VolunteerActivityLog = () => {
             {activity.map((a) => (
               <li key={a._id} className="py-3 flex justify-between text-sm">
                 <span className="capitalize text-teal-800 dark:text-sage-200">{a.action.replace(/_/g, ' ')} — {a.targetType}</span>
-                <span className="text-xs text-teal-600/60 dark:text-sage-400">{new Date(a.createdAt).toLocaleDateString()}</span>
+                <span className="text-xs text-teal-600/60 dark:text-sage-300">{new Date(a.createdAt).toLocaleDateString()}</span>
               </li>
             ))}
           </ul>

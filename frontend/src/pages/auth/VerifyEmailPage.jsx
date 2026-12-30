@@ -24,7 +24,7 @@ const VerifyEmailPage = () => {
             <>
               <CheckCircle2 className="w-12 h-12 text-teal-600 dark:text-sage-300 mx-auto mb-4" />
               <h1 className="font-display text-xl font-semibold text-teal-900 dark:text-sage-50 mb-2">Email verified</h1>
-              <p className="text-sm text-teal-700/70 dark:text-sage-400 mb-6">You're all set. Log in to continue.</p>
+              <p className="text-sm text-teal-700/70 dark:text-sage-300 mb-6">You're all set. Log in to continue.</p>
               <Link to="/login" className="btn bg-teal-600 dark:bg-sage-400 text-white dark:text-ink-950 border-none rounded-xl px-6">Go to login</Link>
             </>
           )}
@@ -32,7 +32,7 @@ const VerifyEmailPage = () => {
             <>
               <XCircle className="w-12 h-12 text-clay-500 dark:text-[#e08b72] mx-auto mb-4" />
               <h1 className="font-display text-xl font-semibold text-teal-900 dark:text-sage-50 mb-2">Verification failed</h1>
-              <p className="text-sm text-teal-700/70 dark:text-sage-400">This link may have expired. Try logging in and requesting a new one.</p>
+              <p className="text-sm text-teal-700/70 dark:text-sage-300">This link may have expired. Try logging in and requesting a new one.</p>
             </>
           )}
         </div>

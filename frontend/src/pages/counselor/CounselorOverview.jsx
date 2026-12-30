@@ -30,7 +30,7 @@ const CounselorOverview = () => {
       <Card>
         <h2 className="font-display font-semibold text-teal-900 dark:text-sage-100 mb-4">Recent requests</h2>
         {appointments.length === 0 ? (
-          <p className="text-sm text-teal-600/60 dark:text-sage-400">No appointments yet.</p>
+          <p className="text-sm text-teal-600/60 dark:text-sage-300">No appointments yet.</p>
         ) : (
           <ul className="space-y-3">
             {appointments.slice(0, 6).map((a) => (

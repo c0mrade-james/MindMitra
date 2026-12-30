@@ -136,11 +136,11 @@ const ForumPage = () => {
                 <div className="w-7 h-7 rounded-full bg-teal-600/10 dark:bg-sage-400/10 flex items-center justify-center text-xs font-semibold text-teal-700 dark:text-sage-300">
                   {p.isAnonymous ? 'A' : (p.author?.name?.charAt(0) || 'U')}
                 </div>
-                <span className="text-xs text-teal-600/70 dark:text-sage-400">{p.isAnonymous ? 'Anonymous' : p.author?.name || 'User'} · {new Date(p.createdAt).toLocaleDateString()}</span>
+                <span className="text-xs text-teal-600/70 dark:text-sage-300">{p.isAnonymous ? 'Anonymous' : p.author?.name || 'User'} · {new Date(p.createdAt).toLocaleDateString()}</span>
               </div>
               <p className="font-display font-semibold text-teal-900 dark:text-sage-100 mb-1">{p.title}</p>
               <p className="text-sm text-teal-800/80 dark:text-sage-300 mb-3">{p.content}</p>
-              <div className="flex items-center gap-4 text-xs text-teal-600/70 dark:text-sage-400">
+              <div className="flex items-center gap-4 text-xs text-teal-600/70 dark:text-sage-300">
                 <button onClick={() => handleLike(p._id)} className="flex items-center gap-1 hover:text-teal-700 dark:hover:text-sage-100">
                   <Heart className={`w-3.5 h-3.5 ${p.likes?.includes(user?._id) ? 'fill-clay-500 text-clay-500 dark:text-[#e08b72]' : ''}`} /> {p.likes?.length || 0}
                 </button>

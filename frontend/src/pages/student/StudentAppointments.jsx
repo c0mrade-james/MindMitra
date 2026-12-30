@@ -19,7 +19,7 @@ const statusStyle = {
   approved: 'bg-teal-600/10 dark:bg-sage-400/10 text-teal-700 dark:text-sage-300',
   in_session: 'bg-amber-500/15 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300',
   completed: 'bg-teal-600/20 dark:bg-sage-400/15 text-teal-800 dark:text-sage-100',
-  cancelled: 'bg-teal-600/5 dark:bg-white/[0.03] text-teal-600/50 dark:text-sage-500',
+  cancelled: 'bg-teal-600/5 dark:bg-white/[0.03] text-teal-600/50 dark:text-sage-400',
   rejected: 'bg-clay-500/10 dark:bg-[#e08b72]/10 text-clay-600 dark:text-[#e08b72]',
 };
 
@@ -345,7 +345,7 @@ const StudentAppointments = () => {
                 <p className="text-sm font-semibold text-teal-900 dark:text-sage-100">
                   {user.location.city}{user.location.state ? `, ${user.location.state}` : ''}
                 </p>
-                <p className="text-xs text-teal-600/70 dark:text-sage-400 mt-0.5">
+                <p className="text-xs text-teal-600/70 dark:text-sage-300 mt-0.5">
                   Using your current location for nearest counselor matching{user.location.pincode ? ` · ${user.location.pincode}` : ''}.
                 </p>
               </div>
@@ -381,7 +381,7 @@ const StudentAppointments = () => {
                 </button>
               )}
             </div>
-            <p className="text-xs text-teal-600/70 dark:text-sage-400 mt-3">
+            <p className="text-xs text-teal-600/70 dark:text-sage-300 mt-3">
               {locating
                 ? 'Detecting your city from GPS…'
                 : hasGpsLocation
@@ -405,7 +405,7 @@ const StudentAppointments = () => {
             </div>
           )}
           {matches.length === 0 ? (
-            <p className="text-sm text-teal-600/70 dark:text-sage-400">No counselors are registered yet.</p>
+            <p className="text-sm text-teal-600/70 dark:text-sage-300">No counselors are registered yet.</p>
           ) : (
             <div className="space-y-3">
               {matches.map((c) => (
@@ -418,7 +418,7 @@ const StudentAppointments = () => {
                           {c.matchLabel}
                         </span>
                       </p>
-                      <p className="text-xs text-teal-600/70 dark:text-sage-400">
+                      <p className="text-xs text-teal-600/70 dark:text-sage-300">
                         {[c.qualification, c.yearsOfExperience ? `${c.yearsOfExperience} yrs` : null, c.averageRating > 0 ? `★ ${c.averageRating} (${c.ratingCount})` : null].filter(Boolean).join(' · ')}
                       </p>
                     </div>
@@ -433,12 +433,12 @@ const StudentAppointments = () => {
                     {c.officeLocation ? ` · ${c.officeLocation}` : ''}
                     {c.college ? ` · ${c.college}` : ''}
                   </p>
-                  <p className="text-xs text-teal-600/70 dark:text-sage-400 mt-1">
+                  <p className="text-xs text-teal-600/70 dark:text-sage-300 mt-1">
                     {c.consultationModes?.length ? `Modes: ${c.consultationModes.join(', ')}` : ''}
                     {c.consultationFee > 0 ? ` · Fee: ₹${c.consultationFee}` : ' · Free'}
                   </p>
                   {c.matchReasons?.length > 0 && (
-                    <p className="text-xs text-teal-600/60 dark:text-sage-400 mt-1">{c.matchReasons.join(' · ')}</p>
+                    <p className="text-xs text-teal-600/60 dark:text-sage-300 mt-1">{c.matchReasons.join(' · ')}</p>
                   )}
                 </div>
               ))}
@@ -508,9 +508,9 @@ const StudentAppointments = () => {
               ) : !form.preferredDate ? (
                 <span className="text-sm text-teal-700 dark:text-sage-300">Select a date to view available slots.</span>
               ) : availability.reason === 'not_working_day' ? (
-                <span className="text-sm text-red-600">Counselor is not available on that day.</span>
+                <span className="text-sm text-red-600 dark:text-[#e08b72]">Counselor is not available on that day.</span>
               ) : availability.reason === 'error' ? (
-                <span className="text-sm text-red-600">Unable to load availability. Try another date.</span>
+                <span className="text-sm text-red-600 dark:text-[#e08b72]">Unable to load availability. Try another date.</span>
               ) : availability.slots.length === 0 ? (
                 <span className="text-sm text-teal-700 dark:text-sage-300">No available slots for this counselor on that date.</span>
               ) : (
@@ -560,10 +560,10 @@ const StudentAppointments = () => {
             <Card key={a._id} className="flex items-center justify-between flex-wrap gap-3">
               <div>
                 <p className="font-semibold text-sm text-teal-900 dark:text-sage-100">{a.counselor?.name}</p>
-                <p className="text-xs text-teal-600/70 dark:text-sage-400">{new Date(a.preferredDate).toLocaleDateString()} · {a.timeSlot}</p>
-                <p className="text-xs text-teal-700/60 dark:text-sage-400 mt-1 max-w-xs">{a.reason}</p>
+                <p className="text-xs text-teal-600/70 dark:text-sage-300">{new Date(a.preferredDate).toLocaleDateString()} · {a.timeSlot}</p>
+                <p className="text-xs text-teal-700/60 dark:text-sage-300 mt-1 max-w-xs">{a.reason}</p>
                 {a.consultationFee > 0 && (
-                  <p className="text-xs text-teal-600/70 dark:text-sage-400 mt-1">
+                  <p className="text-xs text-teal-600/70 dark:text-sage-300 mt-1">
                     Fee: ₹{a.consultationFee} · {a.paymentStatus === 'paid' ? `Paid${a.paymentMethod ? ` (${a.paymentMethod})` : ''}` : 'Payment pending'}
                   </p>
                 )}

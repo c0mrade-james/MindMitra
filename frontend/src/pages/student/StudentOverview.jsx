@@ -51,7 +51,7 @@ const StudentOverview = () => {
             <Card className="h-full hover:shadow-soft transition-shadow">
               <l.icon className="w-6 h-6 text-teal-600 dark:text-sage-300 mb-3" />
               <p className="font-semibold text-teal-900 dark:text-sage-100 text-sm mb-1">{l.label}</p>
-              <p className="text-xs text-teal-600/70 dark:text-sage-400">{l.desc}</p>
+              <p className="text-xs text-teal-600/70 dark:text-sage-300">{l.desc}</p>
               <ArrowRight className="w-4 h-4 text-teal-600 dark:text-sage-300 mt-3 group-hover:translate-x-1 transition-transform" />
             </Card>
           </Link>
@@ -71,7 +71,7 @@ const StudentOverview = () => {
         <Card>
           <h2 className="font-display font-semibold text-teal-900 dark:text-sage-100 mb-4">Recent mood trend</h2>
           {trend.length === 0 ? (
-            <p className="text-sm text-teal-600/60 dark:text-sage-400">No mood logs yet — start tracking today.</p>
+            <p className="text-sm text-teal-600/60 dark:text-sage-300">No mood logs yet — start tracking today.</p>
           ) : (
             <TrendChart
               data={trend.slice(-14).map((t) => ({
@@ -92,7 +92,7 @@ const StudentOverview = () => {
             <Link to="/dashboard/student/appointments" className="text-xs text-teal-600 dark:text-sage-300 font-semibold hover:underline">View all</Link>
           </div>
           {appointments.length === 0 ? (
-            <p className="text-sm text-teal-600/60 dark:text-sage-400">No appointments booked yet.</p>
+            <p className="text-sm text-teal-600/60 dark:text-sage-300">No appointments booked yet.</p>
           ) : (
             <ul className="space-y-3">
               {appointments.map((a) => (

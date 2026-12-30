@@ -74,7 +74,7 @@ const LandingPage = () => {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-teal-800 dark:text-sage-100">MindMitra Assistant</p>
-                  <p className="text-xs text-teal-600/70 dark:text-sage-400">Here for you, day or night</p>
+                  <p className="text-xs text-teal-600/70 dark:text-sage-300">Here for you, day or night</p>
                 </div>
               </div>
               <div className="space-y-3">
@@ -142,7 +142,7 @@ const LandingPage = () => {
             "The anonymous forum meant I could finally say out loud what I'd been carrying alone
             for months — and someone actually responded."
           </p>
-          <p className="text-white/70 dark:text-sage-400 text-sm">— A student pilot participant</p>
+          <p className="text-white/70 dark:text-sage-300 text-sm">— A student pilot participant</p>
         </div>
       </section>
 
@@ -180,7 +180,7 @@ const LandingPage = () => {
           <Link to="/register" className="btn bg-amber-500 hover:bg-amber-600 text-teal-900 dark:bg-sage-400 dark:hover:bg-sage-300 dark:text-ink-950 border-none rounded-full px-8 gap-2">
             Create your account <ArrowRight className="w-4 h-4" />
           </Link>
-          <div className="flex justify-center gap-8 mt-10 text-sm text-white/70 dark:text-sage-400">
+          <div className="flex justify-center gap-8 mt-10 text-sm text-white/70 dark:text-sage-300">
             <span className="flex items-center gap-2"><Mail className="w-4 h-4" /> support@mindmitra.app</span>
             <span className="flex items-center gap-2"><Phone className="w-4 h-4" /> Campus helpdesk</span>
           </div>

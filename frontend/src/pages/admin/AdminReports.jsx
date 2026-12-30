@@ -47,7 +47,7 @@ const AdminReports = () => {
                 <div>
                   <p className="font-semibold text-teal-900 dark:text-sage-50 capitalize">{r.type} · {r.subject}</p>
                   <p className="text-sm text-teal-800/70 dark:text-sage-300 mt-1">{r.description}</p>
-                  <p className="text-xs text-teal-600/50 dark:text-sage-500 mt-2">{r.submittedBy?.name} · {new Date(r.createdAt).toLocaleDateString()}</p>
+                  <p className="text-xs text-teal-600/50 dark:text-sage-400 mt-2">{r.submittedBy?.name} · {new Date(r.createdAt).toLocaleDateString()}</p>
                 </div>
                 <select value={r.status} onChange={(e) => handleUpdate(r._id, e.target.value)} className="select select-sm border-teal-600/20 dark:border-white/10 rounded-lg flex-shrink-0">
                   <option value="open">Open</option>
@@ -65,7 +65,7 @@ const AdminReports = () => {
           <Card key={f._id}>
             <p className="font-semibold text-teal-900 dark:text-sage-50">{'⭐'.repeat(f.rating)}</p>
             <p className="text-sm text-teal-800/70 dark:text-sage-300 mt-1">{f.message}</p>
-            <p className="text-xs text-teal-600/50 dark:text-sage-500 mt-2">{f.user?.name || 'Anonymous'} · {new Date(f.createdAt).toLocaleDateString()}</p>
+            <p className="text-xs text-teal-600/50 dark:text-sage-400 mt-2">{f.user?.name || 'Anonymous'} · {new Date(f.createdAt).toLocaleDateString()}</p>
           </Card>
         ))
       )}

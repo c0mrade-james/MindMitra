@@ -48,7 +48,7 @@ const LoginPage = () => {
 
         <div className="bg-sand-50 dark:bg-ink-800 rounded-3xl shadow-soft dark:shadow-none dark:ring-1 dark:ring-white/[0.06] p-8">
           <h1 className="font-display text-2xl font-semibold text-teal-900 dark:text-sage-50 mb-1">Welcome back</h1>
-          <p className="text-sm text-teal-700/70 dark:text-sage-400 mb-6">Log in to continue your journey.</p>
+          <p className="text-sm text-teal-700/70 dark:text-sage-300 mb-6">Log in to continue your journey.</p>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input label="Email" type="email" placeholder="you@college.edu" error={errors.email?.message} {...register('email')} />
@@ -63,7 +63,7 @@ const LoginPage = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword((s) => !s)}
-                className="absolute right-3 top-[38px] text-teal-600/50 dark:text-sage-500 hover:text-teal-600 dark:hover:text-sage-200"
+                className="absolute right-3 top-[38px] text-teal-600/50 dark:text-sage-400 hover:text-teal-600 dark:hover:text-sage-200"
                 tabIndex={-1}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -79,7 +79,7 @@ const LoginPage = () => {
             </button>
           </form>
 
-          <p className="text-center text-sm text-teal-700/70 dark:text-sage-400 mt-6">
+          <p className="text-center text-sm text-teal-700/70 dark:text-sage-300 mt-6">
             Don't have an account?{' '}
             <Link to="/register" className="text-teal-600 dark:text-sage-300 font-semibold hover:underline">Sign up</Link>
           </p>

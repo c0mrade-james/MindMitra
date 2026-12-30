@@ -31,13 +31,13 @@ const VolunteerOverview = () => {
       <Card>
         <h2 className="font-display font-semibold text-teal-900 dark:text-sage-100 mb-4">Recent activity</h2>
         {activity.length === 0 ? (
-          <p className="text-sm text-teal-600/60 dark:text-sage-400">No moderation activity yet.</p>
+          <p className="text-sm text-teal-600/60 dark:text-sage-300">No moderation activity yet.</p>
         ) : (
           <ul className="space-y-2">
             {activity.slice(0, 8).map((a) => (
               <li key={a._id} className="text-sm text-teal-800 dark:text-sage-300 flex justify-between">
                 <span className="capitalize">{a.action.replace(/_/g, ' ')}</span>
-                <span className="text-xs text-teal-600/60 dark:text-sage-400">{new Date(a.createdAt).toLocaleDateString()}</span>
+                <span className="text-xs text-teal-600/60 dark:text-sage-300">{new Date(a.createdAt).toLocaleDateString()}</span>
               </li>
             ))}
           </ul>

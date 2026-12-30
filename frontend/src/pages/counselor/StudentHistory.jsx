@@ -68,12 +68,12 @@ const StudentHistory = () => {
             <h2 className="font-display font-semibold text-teal-900 dark:text-sage-100 mb-4">Session Notes</h2>
             <div className="space-y-3 mb-5 max-h-64 overflow-y-auto">
               {notes.length === 0 ? (
-                <p className="text-sm text-teal-600/60 dark:text-sage-400">No notes yet.</p>
+                <p className="text-sm text-teal-600/60 dark:text-sage-300">No notes yet.</p>
               ) : (
                 notes.map((n) => (
                   <div key={n._id} className="bg-teal-600/5 dark:bg-white/[0.03] rounded-xl p-3 text-sm">
                     <p className="text-teal-800 dark:text-sage-200">{n.note}</p>
-                    <p className="text-xs text-teal-600/50 dark:text-sage-500 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
+                    <p className="text-xs text-teal-600/50 dark:text-sage-400 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
                   </div>
                 ))
               )}

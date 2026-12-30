@@ -69,7 +69,7 @@ const NotificationBell = () => {
             )}
           </div>
           {notifications.length === 0 ? (
-            <p className="text-sm text-teal-600/60 dark:text-sage-400 text-center py-8">No notifications yet.</p>
+            <p className="text-sm text-teal-600/60 dark:text-sage-300 text-center py-8">No notifications yet.</p>
           ) : (
             <ul>
               {notifications.map((n) => {
@@ -83,8 +83,8 @@ const NotificationBell = () => {
                       <Icon className={`w-4 h-4 flex-shrink-0 mt-0.5 ${n.type === 'emergency' ? 'text-clay-600 dark:text-[#e08b72]' : 'text-teal-600 dark:text-sage-300'}`} />
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-teal-900 dark:text-sage-100 truncate">{n.title}</p>
-                        <p className="text-xs text-teal-700/70 dark:text-sage-400 line-clamp-2">{n.message}</p>
-                        <p className="text-[10px] text-teal-600/50 dark:text-sage-500 mt-1">{formatRelativeTime(n.createdAt)}</p>
+                        <p className="text-xs text-teal-700/70 dark:text-sage-300 line-clamp-2">{n.message}</p>
+                        <p className="text-[10px] text-teal-600/50 dark:text-sage-400 mt-1">{formatRelativeTime(n.createdAt)}</p>
                       </div>
                       {!n.isRead && <span className="w-2 h-2 rounded-full bg-teal-600 dark:bg-sage-400 flex-shrink-0 mt-1.5 ml-auto" />}
                     </button>

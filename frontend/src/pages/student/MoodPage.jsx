@@ -46,7 +46,7 @@ const MoodPage = () => {
     <div className="max-w-2xl mx-auto space-y-6">
       <Card>
         <h1 className="font-display text-lg font-semibold text-teal-900 dark:text-sage-100 mb-1">How are you feeling right now?</h1>
-        <p className="text-xs text-teal-600/70 dark:text-sage-400 mb-5">Log it in a few seconds.</p>
+        <p className="text-xs text-teal-600/70 dark:text-sage-300 mb-5">Log it in a few seconds.</p>
 
         <div className="flex justify-between gap-2 mb-5">
           {MOODS.map((m) => (
@@ -88,7 +88,7 @@ const MoodPage = () => {
               <li key={h._id} className="flex items-center gap-3 text-sm border-b border-teal-600/5 dark:border-white/[0.04] pb-2 last:border-0">
                 <span className="text-xl">{MOODS.find((m) => m.value === h.moodScore)?.emoji}</span>
                 <span className="text-teal-800 dark:text-sage-200 flex-1">{h.note || '—'}</span>
-                <span className="text-xs text-teal-600/60 dark:text-sage-400">{new Date(h.date).toLocaleDateString()}</span>
+                <span className="text-xs text-teal-600/60 dark:text-sage-300">{new Date(h.date).toLocaleDateString()}</span>
               </li>
             ))}
           </ul>

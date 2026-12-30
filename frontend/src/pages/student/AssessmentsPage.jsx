@@ -66,7 +66,7 @@ const AssessmentBlock = ({ title, subtitle, questions, onSubmit, history, type }
   return (
     <Card>
       <h2 className="font-display text-lg font-semibold text-teal-900 dark:text-sage-100 mb-1">{title}</h2>
-      <p className="text-xs text-teal-600/70 dark:text-sage-400 mb-5">{subtitle}</p>
+      <p className="text-xs text-teal-600/70 dark:text-sage-300 mb-5">{subtitle}</p>
 
       {result && (
         <div className={`rounded-xl p-4 mb-5 flex items-center gap-3 ${severityColor[result.severity]}`}>
@@ -116,7 +116,7 @@ const AssessmentBlock = ({ title, subtitle, questions, onSubmit, history, type }
           <ul className="space-y-2">
             {history.slice(0, 5).map((h) => (
               <li key={h._id} className="flex items-center justify-between text-sm">
-                <span className="text-teal-700/70 dark:text-sage-400">{new Date(h.takenAt).toLocaleDateString()}</span>
+                <span className="text-teal-700/70 dark:text-sage-300">{new Date(h.takenAt).toLocaleDateString()}</span>
                 <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${severityColor[h.severity]}`}>{h.totalScore} · {h.severity.replace('_', ' ')}</span>
               </li>
             ))}

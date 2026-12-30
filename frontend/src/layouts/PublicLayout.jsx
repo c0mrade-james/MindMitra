@@ -109,7 +109,7 @@ const PublicLayout = () => {
             </div>
           </div>
         </div>
-        <p className="max-w-6xl mx-auto mt-8 pt-6 border-t border-teal-600/10 dark:border-white/[0.06] text-xs text-teal-700/70 dark:text-sage-400">
+        <p className="max-w-6xl mx-auto mt-8 pt-6 border-t border-teal-600/10 dark:border-white/[0.06] text-xs text-teal-700/70 dark:text-sage-300">
           © {new Date().getFullYear()} MindMitra. Built for Smart India Hackathon.
         </p>
       </footer>
