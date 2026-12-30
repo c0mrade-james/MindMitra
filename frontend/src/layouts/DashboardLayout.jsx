@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Heart, LayoutDashboard, Brain, Smile, BookOpen, CalendarDays, Users, Library,
-  ShieldAlert, BarChart3, LogOut, Menu, X, Moon, Sun, ClipboardList, Flag, UserCog,
+  ShieldAlert, BarChart3, LogOut, Menu, Moon, Sun, ClipboardList, Flag, UserCog,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
@@ -107,9 +107,7 @@ const DashboardLayout = () => {
             aria-label={sidebarOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={sidebarOpen}
           >
-            {sidebarOpen
-              ? <X className="w-6 h-6 text-teal-700 dark:text-white" />
-              : <Menu className="w-6 h-6 text-teal-700 dark:text-white" />}
+            <Menu className="w-6 h-6 text-teal-700 dark:text-white" />
           </button>
           <div className="flex items-center gap-4">
             <NotificationBell />
