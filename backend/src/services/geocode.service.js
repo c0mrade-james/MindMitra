@@ -25,45 +25,51 @@ const reverseGeocodeCoordinates = async (latitude, longitude) => {
     zoom: '14',
     'accept-language': 'en',
   });
-  const nominatim = await fetchJson(`${NOMINATIM_URL}?${params.toString()}`, {
-    headers: {
-      'User-Agent': 'MindMitra/1.0 (support@mindmitra.app)',
-      Accept: 'application/json',
-    },
-  });
-
-  if (nominatim) {
-    const address = nominatim.address || {};
-    const city = address.city || address.town || address.village || address.municipality
-      || address.state_district || address.county || address.suburb || '';
-    if (city || address.state) {
-      return {
-        city,
-        state: address.state || '',
-        pincode: address.postcode || '',
-        displayName: nominatim.display_name || '',
-      };
-    }
-  }
-
   const fallbackParams = new URLSearchParams({
     latitude: String(latitude),
     longitude: String(longitude),
     localityLanguage: 'en',
   });
-  const fallback = await fetchJson(`${BIGDATACLOUD_URL}?${fallbackParams.toString()}`, {
-    headers: { Accept: 'application/json' },
-  });
-  if (fallback) {
-    const city = fallback.city || fallback.locality || fallback.principalSubdivision || '';
-    if (city) {
+  const [nominatim, fallback] = await Promise.all([
+    fetchJson(`${NOMINATIM_URL}?${params.toString()}`, {
+      headers: {
+        'User-Agent': 'MindMitra/1.0 (support@mindmitra.app)',
+        Accept: 'application/json',
+      },
+    }),
+    fetchJson(`${BIGDATACLOUD_URL}?${fallbackParams.toString()}`, {
+      headers: { Accept: 'application/json' },
+    }),
+  ]);
+
+  const address = nominatim?.address || {};
+  const fallbackCity = fallback?.city || fallback?.locality || '';
+  const fallbackState = fallback?.principalSubdivision || '';
+  const fallbackPincode = fallback?.postcode || '';
+
+  if (nominatim) {
+    // OSM occasionally tags POIs (hostels, colleges, etc.) as villages, so prefer the
+    // BigDataCloud city/locality over Nominatim's village/suburb when available.
+    const city = address.city || address.town || address.municipality || fallbackCity
+      || address.village || address.state_district || address.county || address.suburb || '';
+    const state = address.state || fallbackState;
+    if (city || state) {
       return {
         city,
-        state: fallback.principalSubdivision || '',
-        pincode: fallback.postcode || '',
-        displayName: fallback.locality || city,
+        state,
+        pincode: address.postcode || fallbackPincode,
+        displayName: city && state ? `${city}, ${state}` : (nominatim.display_name || city),
       };
     }
+  }
+
+  if (fallbackCity || fallbackState) {
+    return {
+      city: fallbackCity || fallbackState,
+      state: fallbackState,
+      pincode: fallbackPincode,
+      displayName: fallbackCity && fallbackState ? `${fallbackCity}, ${fallbackState}` : fallbackCity,
+    };
   }
 
   return null;

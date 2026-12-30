@@ -86,7 +86,7 @@ const ChatPage = () => {
         }
       },
       () => {},
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 10 * 60 * 1000 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
 
     return () => {

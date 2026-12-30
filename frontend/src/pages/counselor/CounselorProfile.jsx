@@ -89,7 +89,7 @@ const CounselorProfile = () => {
         setLocating(false);
         toast.error('Could not access your location');
       },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   };
 
