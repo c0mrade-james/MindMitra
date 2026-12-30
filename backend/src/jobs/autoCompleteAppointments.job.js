@@ -5,14 +5,15 @@ const { APPOINTMENT_STATUS } = require('../utils/constants');
 const { emitToUser } = require('../socket');
 const logger = require('../utils/logger');
 
-// Runs every minute — safe default for small deployments. Marks appointments
-// whose end time is in the past as completed and notifies participants.
+// Runs every minute — safe default for small deployments. Marks approved
+// appointments whose end time is in the past as completed and notifies
+// participants. Active in_session appointments are only completed explicitly
+// when a participant ends the session, never by this timer.
 const start = () => {
   cron.schedule('* * * * *', async () => {
     try {
       const now = new Date();
-      // Find appointments in approved or in_session where preferredDate + endTime < now
-      const candidates = await Appointment.find({ status: { $in: [APPOINTMENT_STATUS.APPROVED, APPOINTMENT_STATUS.IN_SESSION] } });
+      const candidates = await Appointment.find({ status: APPOINTMENT_STATUS.APPROVED });
       for (const appt of candidates) {
         // timeSlot format: HH:MM-HH:MM
         const [startStr, endStr] = appt.timeSlot.split('-');
