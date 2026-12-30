@@ -43,9 +43,14 @@ const DashboardLayout = () => {
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(() => (
+    typeof window === 'undefined' ? true : window.innerWidth >= 768
+  ));
 
   const navItems = NAV_BY_ROLE[user?.role] || [];
+  const closeSidebarOnMobile = () => {
+    if (window.innerWidth < 768) setSidebarOpen(false);
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -57,7 +62,7 @@ const DashboardLayout = () => {
       {/* Sidebar */}
       <aside
         className={`fixed z-40 inset-y-0 left-0 w-64 bg-teal-600 text-white transform transition-transform duration-200
-        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <div className="flex items-center gap-2 px-6 py-5 font-display text-xl font-semibold border-b border-white/10">
           <Heart className="w-6 h-6 fill-amber-400 text-amber-400" strokeWidth={1.5} />
@@ -69,7 +74,7 @@ const DashboardLayout = () => {
               key={to}
               to={to}
               end={end}
-              onClick={() => setSidebarOpen(false)}
+              onClick={closeSidebarOnMobile}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                   isActive ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'
@@ -94,12 +99,18 @@ const DashboardLayout = () => {
       )}
 
       {/* Main */}
-      <div className="md:ml-64 flex flex-col min-w-0 min-h-screen">
+      <div className={`flex flex-col min-w-0 min-h-screen transition-all duration-200 ${sidebarOpen ? 'md:ml-64' : 'md:ml-0'}`}>
         <header className="flex items-center justify-between px-6 py-4 bg-sand-50 dark:bg-teal-800 border-b border-teal-600/10">
-          <button className="md:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
-            <Menu className="w-6 h-6 text-teal-700 dark:text-white" />
+          <button
+            className="focus-ring p-1.5 rounded-xl hover:bg-teal-600/10"
+            onClick={() => setSidebarOpen((open) => !open)}
+            aria-label={sidebarOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={sidebarOpen}
+          >
+            {sidebarOpen
+              ? <X className="w-6 h-6 text-teal-700 dark:text-white" />
+              : <Menu className="w-6 h-6 text-teal-700 dark:text-white" />}
           </button>
-          <div className="hidden md:block" />
           <div className="flex items-center gap-4">
             <NotificationBell />
             <button onClick={toggleTheme} className="focus-ring p-2 rounded-full hover:bg-teal-600/10" aria-label="Toggle dark mode">
