@@ -64,9 +64,18 @@ const DashboardLayout = () => {
         className={`fixed z-40 inset-y-0 left-0 w-64 bg-teal-600 text-white transform transition-transform duration-200
         ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        <div className="flex items-center gap-2 px-6 py-5 font-display text-xl font-semibold border-b border-white/10">
-          <Heart className="w-6 h-6 fill-amber-400 text-amber-400" strokeWidth={1.5} />
-          MindMitra
+        <div className="flex items-center justify-between gap-2 px-6 py-5 border-b border-white/10">
+          <div className="flex items-center gap-2 font-display text-xl font-semibold">
+            <Heart className="w-6 h-6 fill-amber-400 text-amber-400" strokeWidth={1.5} />
+            MindMitra
+          </div>
+          <button
+            className="focus-ring p-1.5 rounded-xl hover:bg-white/10"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Close menu"
+          >
+            <Menu className="w-6 h-6 text-white" />
+          </button>
         </div>
         <nav className="px-3 py-4 flex flex-col gap-1">
           {navItems.map(({ to, label, icon: Icon, end }) => (
@@ -101,14 +110,18 @@ const DashboardLayout = () => {
       {/* Main */}
       <div className={`flex flex-col min-w-0 min-h-screen transition-all duration-200 ${sidebarOpen ? 'md:ml-64' : 'md:ml-0'}`}>
         <header className="flex items-center justify-between px-6 py-4 bg-sand-50 dark:bg-teal-800 border-b border-teal-600/10">
-          <button
-            className="focus-ring p-1.5 rounded-xl hover:bg-teal-600/10"
-            onClick={() => setSidebarOpen((open) => !open)}
-            aria-label={sidebarOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={sidebarOpen}
-          >
-            <Menu className="w-6 h-6 text-teal-700 dark:text-white" />
-          </button>
+          {!sidebarOpen ? (
+            <button
+              className="focus-ring p-1.5 rounded-xl hover:bg-teal-600/10"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={sidebarOpen}
+            >
+              <Menu className="w-6 h-6 text-teal-700 dark:text-white" />
+            </button>
+          ) : (
+            <div />
+          )}
           <div className="flex items-center gap-4">
             <NotificationBell />
             <button onClick={toggleTheme} className="focus-ring p-2 rounded-full hover:bg-teal-600/10" aria-label="Toggle dark mode">
