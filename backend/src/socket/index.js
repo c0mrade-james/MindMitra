@@ -9,6 +9,32 @@ const userSocketMap = new Map(); // userId -> socketId
 const sessionParticipants = new Map(); // sessionId -> Set of userIds
 const joinedSockets = new Map(); // socketId -> Set of sessionId (prevents duplicate joins)
 
+const DEFAULT_ICE_SERVERS = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  {
+    urls: 'turns:openrelay.metered.ca:443?transport=tcp',
+    username: 'openrelayproject',
+    credential: 'openrelayproject',
+  },
+  {
+    urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+    username: 'openrelayproject',
+    credential: 'openrelayproject',
+  },
+];
+
+const getIceServers = () => {
+  if (!env.iceServers) return DEFAULT_ICE_SERVERS;
+  try {
+    const parsed = JSON.parse(env.iceServers);
+    return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_ICE_SERVERS;
+  } catch {
+    logger.warn('Failed to parse ICE_SERVERS env var, falling back to default ICE servers');
+    return DEFAULT_ICE_SERVERS;
+  }
+};
+
 const initSocket = (httpServer) => {
   io = new Server(httpServer, {
     cors: { origin: env.clientUrl, credentials: true },
@@ -48,10 +74,10 @@ const initSocket = (httpServer) => {
         // Prevent duplicate session:join from the same socket
         if (!joinedSockets.has(socket.id)) joinedSockets.set(socket.id, new Set());
         if (joinedSockets.get(socket.id).has(sessionId)) {
-          socket.emit('session:joined', { sessionId });
+          socket.emit('session:joined', { sessionId, iceServers: getIceServers() });
           const participants = sessionParticipants.get(sessionId);
           if (participants && participants.has(studentId) && participants.has(counselorId)) {
-            socket.emit('session:ready', { sessionId });
+            io.in(`session:${sessionId}`).emit('session:ready', { sessionId });
           }
           return;
         }
@@ -68,7 +94,7 @@ const initSocket = (httpServer) => {
         sessionParticipants.get(sessionId).add(uid);
 
         logger.info(`Session joined: user ${uid} joined room session:${sessionId}`);
-        socket.emit('session:joined', { sessionId });
+        socket.emit('session:joined', { sessionId, iceServers: getIceServers() });
 
         // Always emit session:ready when both participants are present (allows re-emission on reconnect)
         const participants = sessionParticipants.get(sessionId);
@@ -107,6 +133,24 @@ const initSocket = (httpServer) => {
           });
         }
       }
+    });
+
+    // Explicitly leave a session (e.g. navigating away without disconnecting the socket)
+    socket.on('session:leave', ({ sessionId } = {}) => {
+      if (!sessionId) return;
+      const uid = String(socket.userId);
+      socket.leave(`session:${sessionId}`);
+      if (joinedSockets.has(socket.id)) joinedSockets.get(socket.id).delete(sessionId);
+      if (socket.joinedSessionIds) socket.joinedSessionIds.delete(sessionId);
+      const participants = sessionParticipants.get(sessionId);
+      if (participants) {
+        participants.delete(uid);
+        if (participants.size === 0) sessionParticipants.delete(sessionId);
+      }
+      socket.to(`session:${sessionId}`).emit('session:peer-left', {
+        sessionId,
+        userId: socket.userId,
+      });
     });
 
     // WebRTC signaling relay: clients send messages with { targetUserId, payload }

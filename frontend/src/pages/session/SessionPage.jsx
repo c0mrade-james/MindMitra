@@ -1,30 +1,37 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useSocket } from '../../contexts/SocketContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { appointmentApi } from '../../services/appointment.api';
+import axiosInstance from '../../services/axiosInstance';
+
+const DEFAULT_ICE_SERVERS = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+];
 
 const SessionPage = () => {
   const { sessionId } = useParams();
   const navigate = useNavigate();
   const { socket } = useSocket();
+  const { user } = useAuth();
   const localVideoRef = useRef(null);
   const remoteVideoRef = useRef(null);
-  const mediaRecorderRef = useRef(null);
-  const sourceBufferRef = useRef(null);
-  const mediaSourceRef = useRef(null);
-  const chunkQueueRef = useRef([]);
-  const pendingChunksRef = useRef([]);
-  const peerLeftTimerRef = useRef(null);
+  const pcRef = useRef(null);
+  const pcInitRef = useRef(null);
+  const localStreamRef = useRef(null);
+  const pendingIceRef = useRef([]);
+  const iceServersRef = useRef(DEFAULT_ICE_SERVERS);
   const [appointment, setAppointment] = useState(null);
-  const [sessionJoined, setSessionJoined] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
-  const [started, setStarted] = useState(false);
-  const [connState, setConnState] = useState('new');
   const [peerLeft, setPeerLeft] = useState(false);
-  const { user } = useAuth();
+  const [connState, setConnState] = useState('new');
+  const [mediaError, setMediaError] = useState('');
 
-  const isCounselor = appointment && user && String(user._id) === String(appointment.counselor._id || appointment.counselor);
+  const isCounselor = Boolean(
+    appointment && user
+    && String(user._id) === String(appointment.counselor._id || appointment.counselor)
+  );
 
   useEffect(() => {
     appointmentApi.getBySession(sessionId)
@@ -33,7 +40,24 @@ const SessionPage = () => {
         alert('Session not found or you are not a participant');
         navigate(-1);
       });
-  }, [sessionId]);
+  }, [sessionId, navigate]);
+
+  // Fetch ICE servers (STUN + TURN) from the backend so calls work across
+  // different networks, not just devices on the same Wi-Fi.
+  useEffect(() => {
+    let cancelled = false;
+    axiosInstance.get('/ice-servers')
+      .then((res) => {
+        const servers = res.data?.data;
+        if (!cancelled && Array.isArray(servers) && servers.length > 0) {
+          iceServersRef.current = servers;
+        }
+      })
+      .catch(() => {
+        // Keep default STUN servers.
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   const getOtherUserId = useCallback(() => {
     if (!appointment || !user) return null;
@@ -42,227 +66,327 @@ const SessionPage = () => {
     return String(studentId) === String(user._id) ? counselorId : studentId;
   }, [appointment, user]);
 
-  const cleanupMedia = useCallback(() => {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      mediaRecorderRef.current.stop();
+  const flushPendingIce = useCallback(async (pc) => {
+    const queued = pendingIceRef.current;
+    pendingIceRef.current = [];
+    for (const candidate of queued) {
+      try {
+        await pc.addIceCandidate(candidate);
+      } catch (err) {
+        console.warn('[SessionPage] Failed to add queued ICE candidate', err);
+      }
     }
-    mediaRecorderRef.current = null;
-    if (localVideoRef.current?.srcObject) {
-      localVideoRef.current.srcObject.getTracks().forEach((t) => t.stop());
-      localVideoRef.current.srcObject = null;
-    }
-    if (remoteVideoRef.current?.srcObject) {
-      remoteVideoRef.current.srcObject.getTracks().forEach((t) => t.stop());
-      remoteVideoRef.current.srcObject = null;
-    }
-    sourceBufferRef.current = null;
-    mediaSourceRef.current = null;
-    chunkQueueRef.current = [];
-    pendingChunksRef.current = [];
   }, []);
 
-  const startMediaRelay = useCallback(async () => {
-    if (started || !socket || !sessionId) return;
-    setStarted(true);
+  const closePeerConnectionOnly = useCallback(() => {
+    if (pcRef.current) {
+      pcRef.current.onicecandidate = null;
+      pcRef.current.ontrack = null;
+      pcRef.current.onconnectionstatechange = null;
+      try {
+        pcRef.current.close();
+      } catch {
+        // Ignore close errors.
+      }
+      pcRef.current = null;
+    }
+    pendingIceRef.current = [];
+    if (remoteVideoRef.current) {
+      remoteVideoRef.current.srcObject = null;
+    }
+  }, []);
+
+  const stopTracksAndClosePeer = useCallback(() => {
+    closePeerConnectionOnly();
+    if (localStreamRef.current) {
+      localStreamRef.current.getTracks().forEach((t) => t.stop());
+      localStreamRef.current = null;
+    }
+    if (localVideoRef.current) {
+      localVideoRef.current.srcObject = null;
+    }
+  }, [closePeerConnectionOnly]);
+
+  const ensurePeerConnection = useCallback(async () => {
+    if (pcRef.current && pcRef.current.signalingState !== 'closed') {
+      return pcRef.current;
+    }
+    if (pcInitRef.current) return pcInitRef.current;
+
+    pcInitRef.current = (async () => {
+      let stream = localStreamRef.current;
+      if (!stream) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        } catch {
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+          } catch {
+            setMediaError('Could not access camera or microphone. Please allow permissions and try again.');
+            setConnState('failed');
+            throw new Error('Media access denied');
+          }
+        }
+        localStreamRef.current = stream;
+        if (localVideoRef.current) {
+          localVideoRef.current.srcObject = stream;
+        }
+      }
+      setMediaError('');
+
+      const pc = new RTCPeerConnection({ iceServers: iceServersRef.current });
+      pcRef.current = pc;
+
+      stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+
+      pc.onicecandidate = (evt) => {
+        if (!evt.candidate || !socket) return;
+        const other = getOtherUserId();
+        if (other) {
+          socket.emit('webrtc:ice', { targetUserId: other, candidate: evt.candidate });
+        }
+      };
+
+      pc.ontrack = (evt) => {
+        const el = remoteVideoRef.current;
+        if (!el) return;
+        if (evt.streams && evt.streams[0]) {
+          el.srcObject = evt.streams[0];
+        } else {
+          if (!el.srcObject) el.srcObject = new MediaStream();
+          el.srcObject.addTrack(evt.track);
+        }
+        const playPromise = el.play?.();
+        if (playPromise?.catch) playPromise.catch(() => {});
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (pcRef.current !== pc) return;
+        setConnState(pc.connectionState);
+      };
+
+      return pc;
+    })();
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-      if (localVideoRef.current) {
-        localVideoRef.current.srcObject = stream;
-      }
-
-      setConnState('connecting');
-
-      // Set up remote video with MediaSource for playback
-      const MsClass = window.MediaSource || window.webkitMediaSource;
-      if (MsClass) {
-        const ms = new MsClass();
-        mediaSourceRef.current = ms;
-        remoteVideoRef.current.src = URL.createObjectURL(ms);
-
-        ms.addEventListener('sourceopen', () => {
-          try {
-            const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
-              ? 'video/webm;codecs=vp8,opus'
-              : 'video/webm;codecs=vp8';
-            const sb = ms.addSourceBuffer(mime);
-            sb.mode = 'sequence';
-            sourceBufferRef.current = sb;
-
-            sb.addEventListener('updateend', () => {
-              if (chunkQueueRef.current.length > 0 && !sb.updating) {
-                sb.appendBuffer(chunkQueueRef.current.shift());
-              }
-            });
-
-            // Flush any chunks that arrived before sourceopen
-            while (pendingChunksRef.current.length > 0 && !sb.updating) {
-              sb.appendBuffer(pendingChunksRef.current.shift());
-            }
-          } catch (e) {
-            console.error('[SessionPage] SourceBuffer error:', e);
-          }
-        });
-      }
-
-      // Start MediaRecorder
-      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
-        ? 'video/webm;codecs=vp8,opus'
-        : 'video/webm;codecs=vp8';
-
-      const mr = new MediaRecorder(stream, {
-        mimeType: mime,
-        videoBitsPerSecond: 250000,
-        audioBitsPerSecond: 64000,
-      });
-      mediaRecorderRef.current = mr;
-
-      mr.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) {
-          const reader = new FileReader();
-          reader.onload = () => {
-            if (socket && sessionId) {
-              socket.emit('session:media', { sessionId, data: reader.result });
-            }
-          };
-          reader.readAsArrayBuffer(e.data);
-        }
-      };
-
-      mr.onerror = (e) => {
-        console.error('[SessionPage] MediaRecorder error:', e);
-      };
-
-      mr.onstop = () => {
-        console.log('[SessionPage] MediaRecorder stopped');
-      };
-
-      mr.start(500);
-      console.log('[SessionPage] Media relay started');
-    } catch (err) {
-      console.error('[SessionPage] Failed to start media relay:', err);
-      setConnState('failed');
+      return await pcInitRef.current;
+    } finally {
+      pcInitRef.current = null;
     }
-  }, [started, socket, sessionId]);
+  }, [getOtherUserId, socket]);
 
-  // Handle incoming media chunks
-  useEffect(() => {
-    if (!socket) return undefined;
+  const createOfferAndSend = useCallback(async () => {
+    const target = getOtherUserId();
+    if (!target || !socket) return;
+    try {
+      const pc = await ensurePeerConnection();
+      if (pc.signalingState !== 'stable') return;
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      socket.emit('webrtc:offer', { targetUserId: target, offer: pc.localDescription });
+    } catch (err) {
+      console.error('[SessionPage] Failed to create offer', err);
+    }
+  }, [ensurePeerConnection, getOtherUserId, socket]);
 
-    const handleMedia = ({ fromUserId, data }) => {
-      const sb = sourceBufferRef.current;
-      if (sb && !sb.updating) {
-        try {
-          sb.appendBuffer(new Uint8Array(data));
-        } catch (e) {
-          console.warn('[SessionPage] appendBuffer error:', e);
-        }
-      } else {
-        pendingChunksRef.current.push(new Uint8Array(data));
-        if (pendingChunksRef.current.length > 50) {
-          pendingChunksRef.current.shift();
-        }
-      }
-    };
-
-    socket.on('session:media', handleMedia);
-    return () => socket.off('session:media', handleMedia);
-  }, [socket]);
-
-  // Socket session management
+  // Socket signaling + session room membership
   useEffect(() => {
     if (!socket || !appointment) return undefined;
 
-    const handleSessionJoined = () => {
-      setSessionJoined(true);
-    };
-
-    const handleSessionReady = () => {
-      if (peerLeftTimerRef.current) {
-        clearTimeout(peerLeftTimerRef.current);
-        peerLeftTimerRef.current = null;
-      }
-      setPeerLeft(false);
-      setSessionReady(true);
-    };
-
-    const handlePeerLeft = () => {
-      peerLeftTimerRef.current = setTimeout(() => {
-        setPeerLeft(true);
-        setConnState('disconnected');
-        if (remoteVideoRef.current?.srcObject) {
-          remoteVideoRef.current.srcObject.getTracks().forEach((t) => t.stop());
-          remoteVideoRef.current.srcObject = null;
-        }
-      }, 3000);
-    };
-
-    const handleSocketConnect = () => {
+    const joinSession = () => {
       socket.emit('session:join', { sessionId });
     };
 
-    socket.on('connect', handleSocketConnect);
+    const handleSessionJoined = ({ iceServers }) => {
+      if (Array.isArray(iceServers) && iceServers.length > 0) {
+        iceServersRef.current = iceServers;
+      }
+    };
+
+    const handleSessionReady = async () => {
+      setPeerLeft(false);
+      setSessionReady(true);
+      setConnState('connecting');
+      try {
+        if (isCounselor) {
+          // Counselor always initiates a fresh offer for this negotiation.
+          closePeerConnectionOnly();
+          await ensurePeerConnection();
+          await createOfferAndSend();
+        } else {
+          await ensurePeerConnection();
+        }
+      } catch (err) {
+        console.error('[SessionPage] Failed to prepare peer connection', err);
+      }
+    };
+
+    const handlePeerLeft = () => {
+      setPeerLeft(true);
+      setSessionReady(false);
+      setConnState('disconnected');
+      closePeerConnectionOnly();
+    };
+
+    const handleOffer = async ({ fromUserId, offer }) => {
+      if (!offer) return;
+      try {
+        const pc = await ensurePeerConnection();
+        if (pc.signalingState !== 'stable') {
+          await pc.setLocalDescription({ type: 'rollback' }).catch(() => {});
+        }
+        await pc.setRemoteDescription(new RTCSessionDescription(offer));
+        await flushPendingIce(pc);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        const target = fromUserId || getOtherUserId();
+        if (target) {
+          socket.emit('webrtc:answer', { targetUserId: target, answer: pc.localDescription });
+        }
+      } catch (err) {
+        console.error('[SessionPage] Failed to handle offer', err);
+      }
+    };
+
+    const handleAnswer = async ({ answer }) => {
+      const pc = pcRef.current;
+      if (!pc || !answer) return;
+      try {
+        if (pc.signalingState !== 'have-local-offer') return;
+        await pc.setRemoteDescription(new RTCSessionDescription(answer));
+        await flushPendingIce(pc);
+      } catch (err) {
+        console.error('[SessionPage] Failed to handle answer', err);
+      }
+    };
+
+    const handleIce = async ({ candidate }) => {
+      if (!candidate) return;
+      const ice = new RTCIceCandidate(candidate);
+      const pc = pcRef.current;
+      if (!pc || !pc.remoteDescription) {
+        pendingIceRef.current.push(ice);
+        return;
+      }
+      try {
+        await pc.addIceCandidate(ice);
+      } catch (err) {
+        console.warn('[SessionPage] Failed to add ICE candidate', err);
+      }
+    };
+
+    const handleSessionError = ({ message }) => {
+      setMediaError(message || 'Session error');
+    };
+
+    socket.on('connect', joinSession);
     socket.on('session:joined', handleSessionJoined);
     socket.on('session:ready', handleSessionReady);
     socket.on('session:peer-left', handlePeerLeft);
+    socket.on('session:error', handleSessionError);
+    socket.on('webrtc:offer', handleOffer);
+    socket.on('webrtc:answer', handleAnswer);
+    socket.on('webrtc:ice', handleIce);
 
-    socket.emit('session:join', { sessionId });
+    if (socket.connected) joinSession();
 
     return () => {
-      socket.off('connect', handleSocketConnect);
+      socket.off('connect', joinSession);
       socket.off('session:joined', handleSessionJoined);
       socket.off('session:ready', handleSessionReady);
       socket.off('session:peer-left', handlePeerLeft);
+      socket.off('session:error', handleSessionError);
+      socket.off('webrtc:offer', handleOffer);
+      socket.off('webrtc:answer', handleAnswer);
+      socket.off('webrtc:ice', handleIce);
     };
-  }, [socket, appointment, sessionId]);
+  }, [
+    socket, appointment, sessionId, isCounselor,
+    ensurePeerConnection, createOfferAndSend, closePeerConnectionOnly,
+    flushPendingIce, getOtherUserId,
+  ]);
 
+  // Start the camera preview / peer connection as soon as the session loads.
   useEffect(() => {
-    if (sessionReady) {
-      setConnState('connecting');
-      startMediaRelay();
-    }
-  }, [sessionReady, startMediaRelay]);
+    if (!appointment) return;
+    ensurePeerConnection().catch(() => {});
+  }, [appointment, ensurePeerConnection]);
 
+  // Full cleanup on any exit path.
   useEffect(() => {
     return () => {
-      if (peerLeftTimerRef.current) clearTimeout(peerLeftTimerRef.current);
-      cleanupMedia();
+      stopTracksAndClosePeer();
+      if (socket && sessionId) {
+        socket.emit('session:leave', { sessionId });
+      }
     };
-  }, [cleanupMedia]);
+  }, [socket, sessionId, stopTracksAndClosePeer]);
 
   const handleEnd = async () => {
     try {
       if (!appointment) return;
       await appointmentApi.complete(appointment._id);
-      cleanupMedia();
+      stopTracksAndClosePeer();
+      if (socket && sessionId) socket.emit('session:leave', { sessionId });
       if (user?.role === 'counselor') navigate('/dashboard/counselor/appointments');
       else navigate('/dashboard/student/appointments');
-    } catch (err) {
+    } catch {
       alert('Failed to end session');
     }
   };
 
+  const handleRetry = async () => {
+    setConnState('connecting');
+    closePeerConnectionOnly();
+    try {
+      await ensurePeerConnection();
+      if (isCounselor) await createOfferAndSend();
+    } catch {
+      // Error message is set by ensurePeerConnection.
+    }
+  };
+
+  const statusLabel = mediaError
+    ? mediaError
+    : peerLeft
+      ? 'Other participant disconnected — waiting for them to rejoin…'
+      : connState === 'connected'
+        ? 'Connected'
+        : connState === 'failed'
+          ? 'Connection failed'
+          : connState === 'disconnected'
+            ? 'Connection lost'
+            : sessionReady
+              ? 'Connecting…'
+              : 'Waiting for the other participant to join…';
+
+  const badgeClass = mediaError || connState === 'failed' || connState === 'disconnected'
+    ? 'badge-error'
+    : connState === 'connected'
+      ? 'badge-success'
+      : 'badge-warning';
+
   return (
-    <div className="max-w-4xl mx-auto py-8">
-      <h1 className="text-xl font-semibold mb-4">Session: {sessionId}</h1>
-      <div className="mb-4 flex items-center gap-3">
-        <span className={`badge ${connState === 'connected' ? 'badge-success' : connState === 'failed' ? 'badge-error' : 'badge-warning'}`}>
-          {connState === 'connected' ? 'Connected' : connState === 'failed' ? 'Connection failed' : connState === 'disconnected' ? 'Peer disconnected' : 'Connecting...'}
-        </span>
-        {peerLeft && <span className="badge badge-error">Peer left</span>}
+    <div className="max-w-4xl mx-auto py-8 px-4">
+      <h1 className="font-display text-xl font-semibold text-teal-900 dark:text-white mb-4">Counseling session</h1>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <span className={`badge ${badgeClass}`}>{statusLabel}</span>
+        {(connState === 'failed' || connState === 'disconnected') && (
+          <button onClick={handleRetry} className="btn btn-ghost btn-sm">Retry connection</button>
+        )}
         <button onClick={handleEnd} className="btn btn-ghost btn-sm">End session</button>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white rounded-lg p-4 shadow">
-          <p className="text-sm text-teal-700 mb-2">Your camera</p>
-          <video ref={localVideoRef} autoPlay playsInline muted className="w-full h-64 bg-black rounded" />
+        <div className="bg-white dark:bg-teal-800 rounded-xl p-4 shadow-card">
+          <p className="text-sm text-teal-700 dark:text-white/70 mb-2">Your camera</p>
+          <video ref={localVideoRef} autoPlay playsInline muted className="w-full h-64 bg-black rounded-lg object-cover" />
         </div>
-        <div className="bg-white rounded-lg p-4 shadow relative">
-          <p className="text-sm text-teal-700 mb-2">Remote</p>
-          <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-64 bg-black rounded" />
+        <div className="bg-white dark:bg-teal-800 rounded-xl p-4 shadow-card relative">
+          <p className="text-sm text-teal-700 dark:text-white/70 mb-2">Remote</p>
+          <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-64 bg-black rounded-lg object-cover" />
           {peerLeft && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded">
-              <p className="text-white text-sm">Peer has left the session</p>
+            <div className="absolute inset-0 mt-9 flex items-center justify-center bg-black/50 rounded-lg">
+              <p className="text-white text-sm">Other participant has left the session</p>
             </div>
           )}
         </div>

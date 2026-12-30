@@ -58,4 +58,5 @@ module.exports = {
     secret: process.env.XIRSYS_API_KEY || '',
     channel: process.env.XIRSYS_CHANNEL || '',
   },
+  iceServers: process.env.ICE_SERVERS || '',
 };
