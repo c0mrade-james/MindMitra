@@ -137,35 +137,35 @@ const CounselorProfile = () => {
     }
   };
 
-  if (loading) return <span className="loading loading-spinner text-teal-600" />;
+  if (loading) return <span className="loading loading-spinner text-teal-600 dark:text-sage-300" />;
 
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="font-display text-xl font-semibold text-teal-900 dark:text-white">My Profile</h1>
+      <h1 className="font-display text-xl font-semibold text-teal-900 dark:text-sage-100">My Profile</h1>
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold text-teal-900 dark:text-white">Profile summary</p>
-            <p className="text-xs text-teal-600/70 dark:text-white/50 mt-0.5">Your rating and specialization keywords are shown to students.</p>
+            <p className="text-sm font-semibold text-teal-900 dark:text-sage-100">Profile summary</p>
+            <p className="text-xs text-teal-600/70 dark:text-sage-400 mt-0.5">Your rating and specialization keywords are shown to students.</p>
           </div>
           <div className="flex items-center gap-1.5 text-sm">
             <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-            <span className="font-semibold text-teal-900 dark:text-white">
+            <span className="font-semibold text-teal-900 dark:text-sage-100">
               {rating.averageRating > 0 ? rating.averageRating.toFixed(1) : 'No rating yet'}
             </span>
             {rating.ratingCount > 0 && (
-              <span className="text-xs text-teal-600/70 dark:text-white/60">({rating.ratingCount} {rating.ratingCount === 1 ? 'review' : 'reviews'})</span>
+              <span className="text-xs text-teal-600/70 dark:text-sage-300">({rating.ratingCount} {rating.ratingCount === 1 ? 'review' : 'reviews'})</span>
             )}
           </div>
         </div>
         <div className="mt-4">
-          <p className="text-xs font-medium text-teal-700 dark:text-white/70 mb-2">Specializes in</p>
+          <p className="text-xs font-medium text-teal-700 dark:text-sage-300 mb-2">Specializes in</p>
           {form.specialization.length === 0 ? (
-            <p className="text-xs text-teal-600/60 dark:text-white/50">No specialization keywords selected yet.</p>
+            <p className="text-xs text-teal-600/60 dark:text-sage-400">No specialization keywords selected yet.</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {form.specialization.map((s) => (
-                <span key={s} className="text-xs px-2.5 py-1 rounded-full bg-teal-600/10 text-teal-700 dark:text-white/80">{s}</span>
+                <span key={s} className="text-xs px-2.5 py-1 rounded-full bg-teal-600/10 dark:bg-sage-400/10 text-teal-700 dark:text-sage-200">{s}</span>
               ))}
             </div>
           )}
@@ -175,7 +175,7 @@ const CounselorProfile = () => {
         <form onSubmit={handleSave} className="space-y-4">
           <Input label="Qualification" placeholder="e.g. M.Phil Clinical Psychology" value={form.qualification} onChange={(e) => setForm({ ...form, qualification: e.target.value })} />
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-teal-800 dark:text-white/90">Specialization keywords</label>
+            <label className="text-sm font-medium text-teal-800 dark:text-sage-100/90">Specialization keywords</label>
             <div className="flex flex-wrap gap-2">
               {specializationOptions.map((keyword) => (
                 <button
@@ -184,15 +184,15 @@ const CounselorProfile = () => {
                   onClick={() => toggleArrayField('specialization', keyword)}
                   className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
                     form.specialization.includes(keyword)
-                      ? 'bg-teal-600 text-white border-teal-600'
-                      : 'border-teal-600/20 text-teal-700 dark:text-white/80'
+                      ? 'bg-teal-600 dark:bg-sage-400 text-white dark:text-ink-950 border-teal-600 dark:border-sage-400/60'
+                      : 'border-teal-600/20 dark:border-white/10 text-teal-700 dark:text-sage-200'
                   }`}
                 >
                   {keyword}
                 </button>
               ))}
             </div>
-            <p className="text-xs text-teal-600/60 dark:text-white/50">
+            <p className="text-xs text-teal-600/60 dark:text-sage-400">
               Select topics you help with — e.g. anxiety, depression, exam stress.
             </p>
           </div>
@@ -203,11 +203,11 @@ const CounselorProfile = () => {
           <TextArea label="Bio" rows={3} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-teal-800 dark:text-white/90">Consultation modes offered</label>
+            <label className="text-sm font-medium text-teal-800 dark:text-sage-100/90">Consultation modes offered</label>
             <div className="flex gap-2">
               {MODES.map((m) => (
                 <button type="button" key={m} onClick={() => toggleArrayField('consultationModes', m)}
-                  className={`text-xs px-3 py-1.5 rounded-full border capitalize ${form.consultationModes.includes(m) ? 'bg-teal-600 text-white border-teal-600' : 'border-teal-600/20 text-teal-700'}`}>
+                  className={`text-xs px-3 py-1.5 rounded-full border capitalize ${form.consultationModes.includes(m) ? 'bg-teal-600 dark:bg-sage-400 text-white dark:text-ink-950 border-teal-600 dark:border-sage-400/60' : 'border-teal-600/20 dark:border-white/10 text-teal-700 dark:text-sage-300'}`}>
                   {m}
                 </button>
               ))}
@@ -215,11 +215,11 @@ const CounselorProfile = () => {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-teal-800 dark:text-white/90">Working days</label>
+            <label className="text-sm font-medium text-teal-800 dark:text-sage-100/90">Working days</label>
             <div className="flex gap-2 flex-wrap">
               {DAYS.map((d) => (
                 <button type="button" key={d} onClick={() => toggleArrayField('workingDays', d)}
-                  className={`text-xs px-3 py-1.5 rounded-full border ${form.workingDays.includes(d) ? 'bg-teal-600 text-white border-teal-600' : 'border-teal-600/20 text-teal-700'}`}>
+                  className={`text-xs px-3 py-1.5 rounded-full border ${form.workingDays.includes(d) ? 'bg-teal-600 dark:bg-sage-400 text-white dark:text-ink-950 border-teal-600 dark:border-sage-400/60' : 'border-teal-600/20 dark:border-white/10 text-teal-700 dark:text-sage-300'}`}>
                   {d}
                 </button>
               ))}
@@ -228,15 +228,15 @@ const CounselorProfile = () => {
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-teal-800 dark:text-white/90">Start time</label>
-              <input type="time" value={form.workingHours.start} onChange={(e) => setForm({ ...form, workingHours: { ...form.workingHours, start: e.target.value } })} className="focus-ring rounded-xl border border-teal-600/20 bg-white px-3 py-2 text-sm" />
+              <label className="text-sm font-medium text-teal-800 dark:text-sage-100/90">Start time</label>
+              <input type="time" value={form.workingHours.start} onChange={(e) => setForm({ ...form, workingHours: { ...form.workingHours, start: e.target.value } })} className="focus-ring rounded-xl border border-teal-600/20 dark:border-white/10 bg-white dark:bg-ink-850 px-3 py-2 text-sm" />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-teal-800 dark:text-white/90">End time</label>
-              <input type="time" value={form.workingHours.end} onChange={(e) => setForm({ ...form, workingHours: { ...form.workingHours, end: e.target.value } })} className="focus-ring rounded-xl border border-teal-600/20 bg-white px-3 py-2 text-sm" />
+              <label className="text-sm font-medium text-teal-800 dark:text-sage-100/90">End time</label>
+              <input type="time" value={form.workingHours.end} onChange={(e) => setForm({ ...form, workingHours: { ...form.workingHours, end: e.target.value } })} className="focus-ring rounded-xl border border-teal-600/20 dark:border-white/10 bg-white dark:bg-ink-850 px-3 py-2 text-sm" />
             </div>
           </div>
-          <p className="text-xs text-teal-600/60 dark:text-white/50">Each session slot is 30 minutes.</p>
+          <p className="text-xs text-teal-600/60 dark:text-sage-400">Each session slot is 30 minutes.</p>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <Input label="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
@@ -252,10 +252,10 @@ const CounselorProfile = () => {
             <Input label="Longitude (for distance matching)" type="number" step="any" placeholder="e.g. 77.3910" value={form.longitude} onChange={(e) => setForm({ ...form, longitude: e.target.value })} />
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={handleUseCurrentLocation} disabled={locating} className="btn btn-sm bg-white dark:bg-teal-900 border border-teal-600/20 text-teal-700 dark:text-white rounded-xl gap-1.5">
+            <button type="button" onClick={handleUseCurrentLocation} disabled={locating} className="btn btn-sm bg-white dark:bg-ink-900 border border-teal-600/20 dark:border-white/10 text-teal-700 dark:text-sage-100 rounded-xl gap-1.5">
               <MapPin className="w-4 h-4" /> {locating ? 'Locating…' : 'Use my current location'}
             </button>
-            <p className="text-xs text-teal-600/60">
+            <p className="text-xs text-teal-600/60 dark:text-sage-400">
               {locating ? 'Detecting your city and coordinates…' : 'City/state are used for nearest matching; GPS coordinates give exact distance.'}
             </p>
           </div>
@@ -264,7 +264,7 @@ const CounselorProfile = () => {
             <Input label="Consultation fee (₹, optional)" type="number" min="0" value={form.consultationFee} onChange={(e) => setForm({ ...form, consultationFee: e.target.value })} />
           </div>
 
-          <button type="submit" disabled={saving} className="btn bg-teal-600 hover:bg-teal-700 text-white border-none rounded-xl gap-2">
+          <button type="submit" disabled={saving} className="btn bg-teal-600 dark:bg-sage-400 hover:bg-teal-700 dark:hover:bg-sage-300 text-white dark:text-ink-950 border-none rounded-xl gap-2">
             {saving ? <span className="loading loading-spinner loading-sm" /> : <><Save className="w-4 h-4" /> Save profile</>}
           </button>
         </form>

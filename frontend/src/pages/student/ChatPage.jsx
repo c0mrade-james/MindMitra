@@ -281,26 +281,26 @@ const ChatPage = () => {
     <div className="max-w-3xl mx-auto flex flex-col h-[calc(100vh-8rem)]">
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-teal-600 flex items-center justify-center">
-            <Brain className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 rounded-full bg-teal-600 dark:bg-sage-400 flex items-center justify-center">
+            <Brain className="w-5 h-5 text-white dark:text-ink-950" />
           </div>
           <div>
-            <h1 className="font-display font-semibold text-teal-900 dark:text-white">AI Mental Health Assistant</h1>
-            <p className="text-xs text-teal-600/70 dark:text-white/50">Not a replacement for professional care</p>
+            <h1 className="font-display font-semibold text-teal-900 dark:text-sage-100">AI Mental Health Assistant</h1>
+            <p className="text-xs text-teal-600/70 dark:text-sage-400">Not a replacement for professional care</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={startNewChat}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-teal-600/20 bg-white px-3 py-2 text-xs font-medium text-teal-700 hover:bg-teal-600/5 dark:bg-teal-800 dark:text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-teal-600/20 dark:border-white/10 bg-white px-3 py-2 text-xs font-medium text-teal-700 hover:bg-teal-600/5 dark:hover:bg-white/[0.04] dark:bg-ink-800 dark:text-sage-100"
           >
             <Plus className="w-4 h-4" /> New chat
           </button>
           <button
             type="button"
             onClick={() => setShowHistory((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-teal-600/20 bg-white px-3 py-2 text-xs font-medium text-teal-700 hover:bg-teal-600/5 dark:bg-teal-800 dark:text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-teal-600/20 dark:border-white/10 bg-white px-3 py-2 text-xs font-medium text-teal-700 hover:bg-teal-600/5 dark:hover:bg-white/[0.04] dark:bg-ink-800 dark:text-sage-100"
           >
             <History className="w-4 h-4" /> History
           </button>
@@ -308,9 +308,9 @@ const ChatPage = () => {
       </div>
 
       {showHistory && (
-        <div className="mb-4 max-h-64 overflow-y-auto rounded-2xl bg-sand-50 p-4 shadow-card dark:bg-teal-800">
+        <div className="mb-4 max-h-64 overflow-y-auto rounded-2xl bg-sand-50 p-4 shadow-card dark:bg-ink-800">
           {sessions.length === 0 ? (
-            <p className="text-sm text-teal-700/70 dark:text-white/60">No previous chats yet.</p>
+            <p className="text-sm text-teal-700/70 dark:text-sage-300">No previous chats yet.</p>
           ) : (
             <div className="space-y-2">
               {sessions.map((s) => (
@@ -321,12 +321,12 @@ const ChatPage = () => {
                   onClick={() => loadSession(s.sessionId)}
                   className={`w-full rounded-xl px-3 py-2 text-left text-sm transition-colors ${
                     s.sessionId === sessionId
-                      ? 'bg-teal-600/10 text-teal-900 dark:bg-white/10 dark:text-white'
-                      : 'text-teal-800 hover:bg-teal-600/5 dark:text-white/80'
+                      ? 'bg-teal-600/10 text-teal-900 dark:bg-white/[0.06] dark:text-sage-100'
+                      : 'text-teal-800 hover:bg-teal-600/5 dark:hover:bg-white/[0.04] dark:text-sage-200'
                   }`}
                 >
                   <p className="truncate">{s.lastMessage || 'New conversation'}</p>
-                  <p className="text-xs text-teal-600/60 dark:text-white/40">
+                  <p className="text-xs text-teal-600/60 dark:text-sage-500">
                     {new Date(s.updatedAt).toLocaleString()}
                   </p>
                 </button>
@@ -337,9 +337,9 @@ const ChatPage = () => {
       )}
 
       {emergencyBanner && (
-        <div className="bg-clay-500/10 border border-clay-500/30 rounded-2xl p-4 mb-4 flex gap-3 items-start">
-          <AlertTriangle className="w-5 h-5 text-clay-600 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-clay-600">
+        <div className="bg-clay-500/10 dark:bg-[#e08b72]/10 border border-clay-500/30 dark:border-[#e08b72]/35 rounded-2xl p-4 mb-4 flex gap-3 items-start">
+          <AlertTriangle className="w-5 h-5 text-clay-600 dark:text-[#e08b72] flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-clay-600 dark:text-[#e08b72]">
             <p className="font-semibold mb-1">You don't have to go through this alone.</p>
             <p className="mb-2">A counselor has been notified. If you're in immediate danger, please reach out right now:</p>
             <p className="flex items-center gap-2 font-semibold"><Phone className="w-4 h-4" /> iCall: 9152987821 · Vandrevala Foundation: 1860-2662-345</p>
@@ -354,8 +354,8 @@ const ChatPage = () => {
               <div
                 className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                   m.role === 'user'
-                    ? 'bg-teal-600 text-white rounded-tr-sm'
-                    : 'bg-teal-600/10 text-teal-900 dark:text-white dark:bg-white/10 rounded-tl-sm'
+                    ? 'bg-teal-600 dark:bg-sage-400 text-white dark:text-ink-950 rounded-tr-sm'
+                    : 'bg-teal-600/10 text-teal-900 dark:text-sage-100 dark:bg-white/[0.06] rounded-tl-sm'
                 }`}
               >
                 {m.role === 'user' ? (
@@ -371,7 +371,7 @@ const ChatPage = () => {
                           href={href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 mt-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-xl text-xs transition-colors shadow-sm no-underline"
+                          className="inline-flex items-center gap-1.5 mt-2 px-4 py-2 bg-teal-600 dark:bg-sage-400 hover:bg-teal-700 dark:hover:bg-sage-300 text-white dark:text-ink-950 font-medium rounded-xl text-xs transition-colors shadow-sm no-underline"
                         >
                           {children}
                         </a>
@@ -388,7 +388,7 @@ const ChatPage = () => {
           {/* Streaming AI response — progressive rendering */}
           {streamingContent && (
             <div className="flex justify-start">
-              <div className="max-w-[85%] bg-teal-600/10 text-teal-900 dark:text-white dark:bg-white/10 rounded-2xl rounded-tl-sm px-4 py-3 text-sm leading-relaxed">
+              <div className="max-w-[85%] bg-teal-600/10 text-teal-900 dark:text-sage-100 dark:bg-white/[0.06] rounded-2xl rounded-tl-sm px-4 py-3 text-sm leading-relaxed">
                 <ReactMarkdown
                   components={{
                     ul: ({ children }) => <ul className="list-disc pl-5 my-2 space-y-1.5">{children}</ul>,
@@ -399,7 +399,7 @@ const ChatPage = () => {
                         href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 mt-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-xl text-xs transition-colors shadow-sm no-underline"
+                        className="inline-flex items-center gap-1.5 mt-2 px-4 py-2 bg-teal-600 dark:bg-sage-400 hover:bg-teal-700 dark:hover:bg-sage-300 text-white dark:text-ink-950 font-medium rounded-xl text-xs transition-colors shadow-sm no-underline"
                       >
                         {children}
                       </a>
@@ -415,20 +415,20 @@ const ChatPage = () => {
           {/* Typing indicator — shown while waiting for first chunk */}
           {sending && !streamingContent && (
             <div className="flex justify-start">
-              <div className="bg-teal-600/10 rounded-2xl rounded-tl-sm px-4 py-2.5">
-                <span className="loading loading-dots loading-sm text-teal-600" />
+              <div className="bg-teal-600/10 dark:bg-sage-400/10 rounded-2xl rounded-tl-sm px-4 py-2.5">
+                <span className="loading loading-dots loading-sm text-teal-600 dark:text-sage-300" />
               </div>
             </div>
           )}
 
           {recommendedCounselors.length > 0 && (
-            <div className="rounded-2xl border border-teal-600/20 bg-teal-600/5 p-4 space-y-3">
+            <div className="rounded-2xl border border-teal-600/20 dark:border-white/10 bg-teal-600/5 dark:bg-white/[0.03] p-4 space-y-3">
               <div>
-                <p className="text-sm font-semibold text-teal-900 dark:text-white">Best counselor matches for you</p>
+                <p className="text-sm font-semibold text-teal-900 dark:text-sage-100">Best counselor matches for you</p>
                 {matchConcerns.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {matchConcerns.map((concern) => (
-                      <span key={concern.tag} className="text-[11px] px-2 py-0.5 rounded-full bg-teal-600/10 text-teal-700 dark:text-white/80">
+                      <span key={concern.tag} className="text-[11px] px-2 py-0.5 rounded-full bg-teal-600/10 dark:bg-sage-400/10 text-teal-700 dark:text-sage-200">
                         {concern.label}
                       </span>
                     ))}
@@ -436,38 +436,38 @@ const ChatPage = () => {
                 )}
               </div>
               {recommendedCounselors.map((c) => (
-                <div key={c._id} className="rounded-xl bg-white/80 dark:bg-teal-900/50 p-3 space-y-1.5">
+                <div key={c._id} className="rounded-xl bg-white/80 dark:bg-ink-900/60 p-3 space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-sm font-semibold text-teal-900 dark:text-white">
+                      <p className="text-sm font-semibold text-teal-900 dark:text-sage-100">
                         {c.name}
                         {c.matchLabel && (
-                          <span className="ml-2 text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-teal-600 text-white align-middle">
+                          <span className="ml-2 text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-teal-600 dark:bg-sage-400 text-white dark:text-ink-950 align-middle">
                             {c.matchLabel}
                           </span>
                         )}
                       </p>
-                      <p className="text-xs text-teal-600/70 dark:text-white/60">
+                      <p className="text-xs text-teal-600/70 dark:text-sage-300">
                         {[c.qualification, c.yearsOfExperience ? `${c.yearsOfExperience} yrs experience` : null, c.averageRating > 0 ? `★ ${c.averageRating} (${c.ratingCount})` : null].filter(Boolean).join(' · ')}
                       </p>
                     </div>
                   </div>
-                  <p className="text-xs text-teal-700 dark:text-white/70">
+                  <p className="text-xs text-teal-700 dark:text-sage-300">
                     {c.specialization?.slice(0, 4).join(', ')}
                     {c.specialization?.length > 4 ? '…' : ''}
                   </p>
-                  <p className="text-xs text-teal-600/80 dark:text-white/60 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <p className="text-xs text-teal-600/80 dark:text-sage-300 flex flex-wrap items-center gap-x-2 gap-y-1">
                     {c.locationText && <span className="inline-flex items-center gap-1"><MapPin className="w-3 h-3" /> {c.locationText}{c.officeLocation ? ` · ${c.officeLocation}` : ''}</span>}
                     {!c.locationText && c.officeLocation && <span>{c.officeLocation}</span>}
                     {c.consultationModes?.length > 0 && <span>· {c.consultationModes.join(' / ')}</span>}
                     <span>· {c.consultationFee > 0 ? `₹${c.consultationFee}` : 'Free'}</span>
                   </p>
                   {c.matchReasons?.length > 0 && (
-                    <p className="text-xs text-teal-700/80 dark:text-white/60">{c.matchReasons.join(' · ')}</p>
+                    <p className="text-xs text-teal-700/80 dark:text-sage-300">{c.matchReasons.join(' · ')}</p>
                   )}
                   <Link
                     to={`/dashboard/student/appointments?counselor=${c._id}`}
-                    className="inline-flex items-center justify-center rounded-xl bg-teal-600 hover:bg-teal-700 px-3 py-1.5 text-xs font-medium text-white transition-colors"
+                    className="inline-flex items-center justify-center rounded-xl bg-teal-600 dark:bg-sage-400 hover:bg-teal-700 dark:hover:bg-sage-300 px-3 py-1.5 text-xs font-medium text-white dark:text-ink-950 transition-colors"
                   >
                     Book appointment
                   </Link>
@@ -478,19 +478,19 @@ const ChatPage = () => {
           <div ref={scrollRef} />
         </div>
 
-        <form onSubmit={handleSend} className="flex gap-2 p-4 border-t border-teal-600/10">
+        <form onSubmit={handleSend} className="flex gap-2 p-4 border-t border-teal-600/10 dark:border-white/[0.06]">
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Type how you're feeling..."
-            className="focus-ring flex-1 rounded-xl border border-teal-600/20 bg-white dark:bg-teal-900 px-4 py-2.5 text-sm text-teal-900 dark:text-white"
+            className="focus-ring flex-1 rounded-xl border border-teal-600/20 dark:border-white/10 bg-white dark:bg-ink-900 px-4 py-2.5 text-sm text-teal-900 dark:text-sage-100"
           />
           {sending ? (
-            <button type="button" onClick={handleStop} className="btn bg-clay-500 hover:bg-clay-600 text-white border-none rounded-xl px-4">
+            <button type="button" onClick={handleStop} className="btn bg-clay-500 hover:bg-clay-600 dark:hover:bg-[#d17a61] text-white border-none rounded-xl px-4">
               <Square className="w-4 h-4" />
             </button>
           ) : (
-            <button type="submit" disabled={!input.trim()} className="btn bg-teal-600 hover:bg-teal-700 text-white border-none rounded-xl px-4">
+            <button type="submit" disabled={!input.trim()} className="btn bg-teal-600 dark:bg-sage-400 hover:bg-teal-700 dark:hover:bg-sage-300 text-white dark:text-ink-950 border-none rounded-xl px-4">
               <Send className="w-4 h-4" />
             </button>
           )}

@@ -41,18 +41,18 @@ const StudentOverview = () => {
   return (
     <div className="space-y-8 max-w-5xl">
       <div>
-        <h1 className="font-display text-2xl font-semibold text-teal-900 dark:text-white">{greeting}, {user?.name?.split(' ')[0]}</h1>
-        <p className="text-teal-700/70 dark:text-white/60 text-sm mt-1">Here's a quick look at where things stand.</p>
+        <h1 className="font-display text-2xl font-semibold text-teal-900 dark:text-sage-100">{greeting}, {user?.name?.split(' ')[0]}</h1>
+        <p className="text-teal-700/70 dark:text-sage-300 text-sm mt-1">Here's a quick look at where things stand.</p>
       </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {quickLinks.map((l) => (
           <Link key={l.to} to={l.to} className="group">
             <Card className="h-full hover:shadow-soft transition-shadow">
-              <l.icon className="w-6 h-6 text-teal-600 mb-3" />
-              <p className="font-semibold text-teal-900 dark:text-white text-sm mb-1">{l.label}</p>
-              <p className="text-xs text-teal-600/70 dark:text-white/50">{l.desc}</p>
-              <ArrowRight className="w-4 h-4 text-teal-600 mt-3 group-hover:translate-x-1 transition-transform" />
+              <l.icon className="w-6 h-6 text-teal-600 dark:text-sage-300 mb-3" />
+              <p className="font-semibold text-teal-900 dark:text-sage-100 text-sm mb-1">{l.label}</p>
+              <p className="text-xs text-teal-600/70 dark:text-sage-400">{l.desc}</p>
+              <ArrowRight className="w-4 h-4 text-teal-600 dark:text-sage-300 mt-3 group-hover:translate-x-1 transition-transform" />
             </Card>
           </Link>
         ))}
@@ -60,7 +60,7 @@ const StudentOverview = () => {
 
       {recommendations.length > 0 && (
         <div>
-          <h2 className="font-display font-semibold text-teal-900 dark:text-white mb-3">Recommended for you</h2>
+          <h2 className="font-display font-semibold text-teal-900 dark:text-sage-100 mb-3">Recommended for you</h2>
           <div className="grid sm:grid-cols-2 gap-3">
             {recommendations.slice(0, 4).map((r, i) => <RecommendationCard key={i} recommendation={r} />)}
           </div>
@@ -69,9 +69,9 @@ const StudentOverview = () => {
 
       <div className="grid lg:grid-cols-2 gap-6">
         <Card>
-          <h2 className="font-display font-semibold text-teal-900 dark:text-white mb-4">Recent mood trend</h2>
+          <h2 className="font-display font-semibold text-teal-900 dark:text-sage-100 mb-4">Recent mood trend</h2>
           {trend.length === 0 ? (
-            <p className="text-sm text-teal-600/60">No mood logs yet — start tracking today.</p>
+            <p className="text-sm text-teal-600/60 dark:text-sage-400">No mood logs yet — start tracking today.</p>
           ) : (
             <TrendChart
               data={trend.slice(-14).map((t) => ({
@@ -88,18 +88,18 @@ const StudentOverview = () => {
 
         <Card>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display font-semibold text-teal-900 dark:text-white">Upcoming appointments</h2>
-            <Link to="/dashboard/student/appointments" className="text-xs text-teal-600 font-semibold hover:underline">View all</Link>
+            <h2 className="font-display font-semibold text-teal-900 dark:text-sage-100">Upcoming appointments</h2>
+            <Link to="/dashboard/student/appointments" className="text-xs text-teal-600 dark:text-sage-300 font-semibold hover:underline">View all</Link>
           </div>
           {appointments.length === 0 ? (
-            <p className="text-sm text-teal-600/60">No appointments booked yet.</p>
+            <p className="text-sm text-teal-600/60 dark:text-sage-400">No appointments booked yet.</p>
           ) : (
             <ul className="space-y-3">
               {appointments.map((a) => (
                 <li key={a._id} className="flex items-center gap-3 text-sm">
-                  <CalendarDays className="w-4 h-4 text-teal-600" />
-                  <span className="text-teal-800 dark:text-white/80">{new Date(a.preferredDate).toLocaleDateString()} · {a.timeSlot}</span>
-                  <span className={`ml-auto text-xs px-2 py-0.5 rounded-full capitalize ${a.status === 'approved' ? 'bg-teal-600/10 text-teal-700' : 'bg-amber-500/10 text-amber-600'}`}>{a.status}</span>
+                  <CalendarDays className="w-4 h-4 text-teal-600 dark:text-sage-300" />
+                  <span className="text-teal-800 dark:text-sage-200">{new Date(a.preferredDate).toLocaleDateString()} · {a.timeSlot}</span>
+                  <span className={`ml-auto text-xs px-2 py-0.5 rounded-full capitalize ${a.status === 'approved' ? 'bg-teal-600/10 dark:bg-sage-400/10 text-teal-700 dark:text-sage-300' : 'bg-amber-500/10 dark:bg-amber-400/10 text-amber-600 dark:text-amber-300'}`}>{a.status}</span>
                 </li>
               ))}
             </ul>

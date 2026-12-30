@@ -9,8 +9,8 @@ const ProtectedRoute = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-sand-100">
-        <span className="loading loading-spinner loading-lg text-teal-600" />
+      <div className="min-h-screen flex items-center justify-center bg-sand-100 dark:bg-ink-900">
+        <span className="loading loading-spinner loading-lg text-teal-600 dark:text-sage-300" />
       </div>
     );
   }

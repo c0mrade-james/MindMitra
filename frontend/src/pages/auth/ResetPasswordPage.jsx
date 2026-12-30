@@ -30,19 +30,19 @@ const ResetPasswordPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-sand-100 px-6 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-sand-100 dark:bg-ink-900 px-6 py-12">
       <div className="w-full max-w-md">
-        <Link to="/" className="flex items-center justify-center gap-2 font-display text-2xl font-semibold text-teal-600 mb-8">
+        <Link to="/" className="flex items-center justify-center gap-2 font-display text-2xl font-semibold text-teal-600 dark:text-sage-300 mb-8">
           <Heart className="w-7 h-7 fill-amber-500 text-amber-500" strokeWidth={1.5} />
           MindMitra
         </Link>
-        <div className="bg-sand-50 rounded-3xl shadow-soft p-8">
-          <h1 className="font-display text-2xl font-semibold text-teal-900 mb-1">Set a new password</h1>
-          <p className="text-sm text-teal-700/70 mb-6">Choose something you haven't used before.</p>
+        <div className="bg-sand-50 dark:bg-ink-800 rounded-3xl shadow-soft dark:shadow-none dark:ring-1 dark:ring-white/[0.06] p-8">
+          <h1 className="font-display text-2xl font-semibold text-teal-900 dark:text-sage-50 mb-1">Set a new password</h1>
+          <p className="text-sm text-teal-700/70 dark:text-sage-400 mb-6">Choose something you haven't used before.</p>
           <form onSubmit={onSubmit} className="space-y-4">
             <Input label="New password" type="password" placeholder="At least 8 characters, include a number" value={password} onChange={(e) => setPassword(e.target.value)} required />
             <Input label="Confirm new password" type="password" placeholder="Repeat your new password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
-            <button type="submit" disabled={submitting} className="btn w-full bg-teal-600 hover:bg-teal-700 text-white border-none rounded-xl">
+            <button type="submit" disabled={submitting} className="btn w-full bg-teal-600 dark:bg-sage-400 hover:bg-teal-700 dark:hover:bg-sage-300 text-white dark:text-ink-950 border-none rounded-xl">
               {submitting ? <span className="loading loading-spinner loading-sm" /> : 'Reset password'}
             </button>
           </form>

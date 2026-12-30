@@ -39,12 +39,12 @@ const StudentHistory = () => {
     }
   };
 
-  if (loading) return <span className="loading loading-spinner text-teal-600" />;
+  if (loading) return <span className="loading loading-spinner text-teal-600 dark:text-sage-300" />;
 
   return (
     <div className="max-w-4xl grid md:grid-cols-3 gap-6">
       <div className="md:col-span-1 space-y-2">
-        <h1 className="font-display text-xl font-semibold text-teal-900 dark:text-white mb-3">Students</h1>
+        <h1 className="font-display text-xl font-semibold text-teal-900 dark:text-sage-100 mb-3">Students</h1>
         {students.length === 0 ? (
           <EmptyState icon={Users} title="No students yet" message="Students you've had appointments with will show here." />
         ) : (
@@ -52,7 +52,7 @@ const StudentHistory = () => {
             <button
               key={s._id}
               onClick={() => loadNotes(s._id)}
-              className={`w-full text-left px-4 py-2.5 rounded-xl text-sm transition-colors ${selected === s._id ? 'bg-teal-600 text-white' : 'bg-sand-50 hover:bg-teal-600/10 text-teal-800'}`}
+              className={`w-full text-left px-4 py-2.5 rounded-xl text-sm transition-colors ${selected === s._id ? 'bg-teal-600 dark:bg-sage-400 text-white dark:text-ink-950' : 'bg-sand-50 dark:bg-ink-800 hover:bg-teal-600/10 dark:hover:bg-white/[0.06] text-teal-800 dark:text-sage-100'}`}
             >
               {s.name}
             </button>
@@ -65,21 +65,21 @@ const StudentHistory = () => {
           <EmptyState icon={Users} title="Select a student" message="Choose a student on the left to view session notes." />
         ) : (
           <Card>
-            <h2 className="font-display font-semibold text-teal-900 dark:text-white mb-4">Session Notes</h2>
+            <h2 className="font-display font-semibold text-teal-900 dark:text-sage-100 mb-4">Session Notes</h2>
             <div className="space-y-3 mb-5 max-h-64 overflow-y-auto">
               {notes.length === 0 ? (
-                <p className="text-sm text-teal-600/60">No notes yet.</p>
+                <p className="text-sm text-teal-600/60 dark:text-sage-400">No notes yet.</p>
               ) : (
                 notes.map((n) => (
-                  <div key={n._id} className="bg-teal-600/5 rounded-xl p-3 text-sm">
-                    <p className="text-teal-800 dark:text-white/80">{n.note}</p>
-                    <p className="text-xs text-teal-600/50 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
+                  <div key={n._id} className="bg-teal-600/5 dark:bg-white/[0.03] rounded-xl p-3 text-sm">
+                    <p className="text-teal-800 dark:text-sage-200">{n.note}</p>
+                    <p className="text-xs text-teal-600/50 dark:text-sage-500 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
                   </div>
                 ))
               )}
             </div>
             <TextArea placeholder="Add a confidential session note..." rows={3} value={draft} onChange={(e) => setDraft(e.target.value)} />
-            <button onClick={handleAddNote} className="btn btn-sm mt-3 bg-teal-600 hover:bg-teal-700 text-white border-none rounded-full gap-1">
+            <button onClick={handleAddNote} className="btn btn-sm mt-3 bg-teal-600 dark:bg-sage-400 hover:bg-teal-700 dark:hover:bg-sage-300 text-white dark:text-ink-950 border-none rounded-full gap-1">
               <Plus className="w-3.5 h-3.5" /> Add note
             </button>
           </Card>

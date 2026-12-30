@@ -51,15 +51,15 @@ const AdminResources = () => {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <h1 className="font-display text-xl font-semibold text-teal-900 dark:text-white">Manage Resources</h1>
+      <h1 className="font-display text-xl font-semibold text-teal-900 dark:text-sage-100">Manage Resources</h1>
 
       <Card>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid sm:grid-cols-2 gap-4">
             <Input label="Title" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-teal-800">Type</label>
-              <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="focus-ring rounded-xl border border-teal-600/20 bg-white px-4 py-2.5 text-sm">
+              <label className="text-sm font-medium text-teal-800 dark:text-sage-100">Type</label>
+              <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="focus-ring rounded-xl border border-teal-600/20 dark:border-white/10 bg-white dark:bg-ink-850 px-4 py-2.5 text-sm">
                 <option value="pdf">PDF</option>
                 <option value="image">Image</option>
                 <option value="audio">Audio</option>
@@ -74,17 +74,17 @@ const AdminResources = () => {
             <Input label="Tags (comma separated)" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-teal-800">File</label>
+            <label className="text-sm font-medium text-teal-800 dark:text-sage-100">File</label>
             <input type="file" onChange={(e) => setFile(e.target.files[0])} className="file-input file-input-bordered file-input-sm" required />
           </div>
-          <button type="submit" disabled={submitting} className="btn bg-teal-600 hover:bg-teal-700 text-white border-none rounded-xl gap-2">
+          <button type="submit" disabled={submitting} className="btn bg-teal-600 dark:bg-sage-400 hover:bg-teal-700 dark:hover:bg-sage-300 text-white dark:text-ink-950 border-none rounded-xl gap-2">
             {submitting ? <span className="loading loading-spinner loading-sm" /> : <><Upload className="w-4 h-4" /> Upload</>}
           </button>
         </form>
       </Card>
 
       {loading ? (
-        <span className="loading loading-spinner text-teal-600" />
+        <span className="loading loading-spinner text-teal-600 dark:text-sage-300" />
       ) : resources.length === 0 ? (
         <EmptyState icon={Library} title="No resources yet" message="Upload the first one above." />
       ) : (
@@ -92,10 +92,10 @@ const AdminResources = () => {
           {resources.map((r) => (
             <Card key={r._id} className="flex items-center justify-between">
               <div>
-                <p className="font-semibold text-sm text-teal-900">{r.title}</p>
-                <p className="text-xs text-teal-600/60 capitalize">{r.type} · {r.downloadCount} downloads</p>
+                <p className="font-semibold text-sm text-teal-900 dark:text-sage-50">{r.title}</p>
+                <p className="text-xs text-teal-600/60 dark:text-sage-400 capitalize">{r.type} · {r.downloadCount} downloads</p>
               </div>
-              <button onClick={() => handleDelete(r._id)} className="text-teal-600/50 hover:text-clay-600"><Trash2 className="w-4 h-4" /></button>
+              <button onClick={() => handleDelete(r._id)} className="text-teal-600/50 dark:text-sage-500 hover:text-clay-600 dark:hover:text-[#f0a58d]"><Trash2 className="w-4 h-4" /></button>
             </Card>
           ))}
         </div>

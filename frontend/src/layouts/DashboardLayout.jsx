@@ -58,10 +58,10 @@ const DashboardLayout = () => {
   };
 
   return (
-    <div className="min-h-screen bg-sand-100 dark:bg-teal-900">
+    <div className="min-h-screen bg-sand-100 dark:bg-ink-900">
       {/* Sidebar */}
       <aside
-        className={`fixed z-40 inset-y-0 left-0 w-64 bg-teal-600 text-white transform transition-transform duration-200
+        className={`fixed z-40 inset-y-0 left-0 w-64 bg-teal-600 dark:bg-ink-850 text-white dark:text-sage-100 dark:border-r dark:border-white/[0.06] transform transition-transform duration-200
         ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <div className="flex items-center justify-between gap-2 px-6 py-5 border-b border-white/10">
@@ -86,7 +86,7 @@ const DashboardLayout = () => {
               onClick={closeSidebarOnMobile}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                  isActive ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'
+                  isActive ? 'bg-white/15 text-white dark:bg-sage-400/15 dark:text-sage-50 dark:ring-1 dark:ring-inset dark:ring-sage-400/20' : 'text-white/70 hover:bg-white/10 hover:text-white dark:text-sage-300 dark:hover:bg-white/[0.06] dark:hover:text-sage-50'
                 }`
               }
             >
@@ -96,7 +96,7 @@ const DashboardLayout = () => {
           ))}
         </nav>
         <div className="absolute bottom-0 left-0 right-0 p-3 border-t border-white/10">
-          <button onClick={handleLogout} className="flex items-center gap-3 px-3 py-2.5 w-full rounded-xl text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white transition-colors">
+          <button onClick={handleLogout} className="flex items-center gap-3 px-3 py-2.5 w-full rounded-xl text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white dark:text-sage-300 dark:hover:bg-[#e08b72]/10 dark:hover:text-[#f0a58d] transition-colors">
             <LogOut className="w-4 h-4" />
             Log out
           </button>
@@ -109,31 +109,31 @@ const DashboardLayout = () => {
 
       {/* Main */}
       <div className={`flex flex-col min-w-0 min-h-screen transition-all duration-200 ${sidebarOpen ? 'md:ml-64' : 'md:ml-0'}`}>
-        <header className="flex items-center justify-between px-6 py-4 bg-sand-50 dark:bg-teal-800 border-b border-teal-600/10">
+        <header className="flex items-center justify-between px-6 py-4 bg-sand-50 dark:bg-ink-900/80 dark:backdrop-blur-xl border-b border-teal-600/10 dark:border-white/[0.06]">
           {!sidebarOpen ? (
             <button
-              className="focus-ring p-1.5 rounded-xl hover:bg-teal-600/10"
+              className="focus-ring p-1.5 rounded-xl hover:bg-teal-600/10 dark:hover:bg-white/[0.06]"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
               aria-expanded={sidebarOpen}
             >
-              <Menu className="w-6 h-6 text-teal-700 dark:text-white" />
+              <Menu className="w-6 h-6 text-teal-700 dark:text-sage-100" />
             </button>
           ) : (
             <div />
           )}
           <div className="flex items-center gap-4">
             <NotificationBell />
-            <button onClick={toggleTheme} className="focus-ring p-2 rounded-full hover:bg-teal-600/10" aria-label="Toggle dark mode">
-              {isDark ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-teal-700" />}
+            <button onClick={toggleTheme} className="focus-ring p-2 rounded-full hover:bg-teal-600/10 dark:hover:bg-white/[0.06]" aria-label="Toggle dark mode">
+              {isDark ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-teal-700 dark:text-sage-300" />}
             </button>
             <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-full bg-amber-400 text-teal-900 flex items-center justify-center font-semibold text-sm">
+              <div className="w-9 h-9 rounded-full bg-amber-400 text-teal-900 dark:text-ink-950 flex items-center justify-center font-semibold text-sm">
                 {user?.name?.charAt(0)?.toUpperCase() || '?'}
               </div>
               <div className="hidden sm:block text-sm">
-                <p className="font-semibold text-teal-800 dark:text-white leading-tight">{user?.name}</p>
-                <p className="text-teal-600/70 dark:text-white/60 capitalize text-xs">{user?.role}</p>
+                <p className="font-semibold text-teal-800 dark:text-sage-50 leading-tight">{user?.name}</p>
+                <p className="text-teal-600/70 dark:text-sage-300 capitalize text-xs">{user?.role}</p>
               </div>
             </div>
           </div>

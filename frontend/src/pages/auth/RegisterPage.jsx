@@ -41,16 +41,16 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-sand-100 px-6 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-sand-100 dark:bg-ink-900 px-6 py-12">
       <div className="w-full max-w-md">
-        <Link to="/" className="flex items-center justify-center gap-2 font-display text-2xl font-semibold text-teal-600 mb-8">
+        <Link to="/" className="flex items-center justify-center gap-2 font-display text-2xl font-semibold text-teal-600 dark:text-sage-300 mb-8">
           <Heart className="w-7 h-7 fill-amber-500 text-amber-500" strokeWidth={1.5} />
           MindMitra
         </Link>
 
-        <div className="bg-sand-50 rounded-3xl shadow-soft p-8">
-          <h1 className="font-display text-2xl font-semibold text-teal-900 mb-1">Create your account</h1>
-          <p className="text-sm text-teal-700/70 mb-6">Takes less than a minute.</p>
+        <div className="bg-sand-50 dark:bg-ink-800 rounded-3xl shadow-soft dark:shadow-none dark:ring-1 dark:ring-white/[0.06] p-8">
+          <h1 className="font-display text-2xl font-semibold text-teal-900 dark:text-sage-50 mb-1">Create your account</h1>
+          <p className="text-sm text-teal-700/70 dark:text-sage-400 mb-6">Takes less than a minute.</p>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input label="Full name" placeholder="Ananya Sharma" error={errors.name?.message} {...register('name')} />
@@ -58,23 +58,23 @@ const RegisterPage = () => {
             <Input label="Password" type="password" placeholder="At least 8 characters" error={errors.password?.message} {...register('password')} />
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-teal-800">I am joining as a</label>
-              <select className="focus-ring w-full rounded-xl border border-teal-600/20 bg-white px-4 py-2.5 text-sm text-teal-900" {...register('role')}>
+              <label className="text-sm font-medium text-teal-800 dark:text-sage-100">I am joining as a</label>
+              <select className="focus-ring w-full rounded-xl border border-teal-600/20 dark:border-white/10 bg-white dark:bg-ink-850 px-4 py-2.5 text-sm text-teal-900 dark:text-sage-50" {...register('role')}>
                 <option value="student">Student</option>
                 <option value="volunteer">Volunteer</option>
                 <option value="counselor">Counselor</option>
               </select>
-              <p className="text-xs text-teal-600/60">Admin accounts are provisioned separately by the institution.</p>
+              <p className="text-xs text-teal-600/60 dark:text-sage-400">Admin accounts are provisioned separately by the institution.</p>
             </div>
 
-            <button type="submit" disabled={submitting} className="btn w-full bg-teal-600 hover:bg-teal-700 text-white border-none rounded-xl">
+            <button type="submit" disabled={submitting} className="btn w-full bg-teal-600 dark:bg-sage-400 hover:bg-teal-700 dark:hover:bg-sage-300 text-white dark:text-ink-950 border-none rounded-xl">
               {submitting ? <span className="loading loading-spinner loading-sm" /> : 'Create account'}
             </button>
           </form>
 
-          <p className="text-center text-sm text-teal-700/70 mt-6">
+          <p className="text-center text-sm text-teal-700/70 dark:text-sage-400 mt-6">
             Already have an account?{' '}
-            <Link to="/login" className="text-teal-600 font-semibold hover:underline">Log in</Link>
+            <Link to="/login" className="text-teal-600 dark:text-sage-300 font-semibold hover:underline">Log in</Link>
           </p>
         </div>
       </div>

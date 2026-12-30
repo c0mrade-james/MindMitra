@@ -368,7 +368,7 @@ const SessionPage = () => {
 
   return (
     <div className="max-w-4xl mx-auto py-8 px-4">
-      <h1 className="font-display text-xl font-semibold text-teal-900 dark:text-white mb-4">Counseling session</h1>
+      <h1 className="font-display text-xl font-semibold text-teal-900 dark:text-sage-100 mb-4">Counseling session</h1>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <span className={`badge ${badgeClass}`}>{statusLabel}</span>
         {(connState === 'failed' || connState === 'disconnected') && (
@@ -377,12 +377,12 @@ const SessionPage = () => {
         <button onClick={handleEnd} className="btn btn-ghost btn-sm">End session</button>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-teal-800 rounded-xl p-4 shadow-card">
-          <p className="text-sm text-teal-700 dark:text-white/70 mb-2">Your camera</p>
+        <div className="bg-white dark:bg-ink-800 dark:ring-1 dark:ring-white/[0.06] rounded-xl p-4 shadow-card dark:shadow-none">
+          <p className="text-sm text-teal-700 dark:text-sage-300 mb-2">Your camera</p>
           <video ref={localVideoRef} autoPlay playsInline muted className="w-full h-64 bg-black rounded-lg object-cover" />
         </div>
-        <div className="bg-white dark:bg-teal-800 rounded-xl p-4 shadow-card relative">
-          <p className="text-sm text-teal-700 dark:text-white/70 mb-2">Remote</p>
+        <div className="bg-white dark:bg-ink-800 dark:ring-1 dark:ring-white/[0.06] rounded-xl p-4 shadow-card dark:shadow-none relative">
+          <p className="text-sm text-teal-700 dark:text-sage-300 mb-2">Remote</p>
           <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-64 bg-black rounded-lg object-cover" />
           {peerLeft && (
             <div className="absolute inset-0 mt-9 flex items-center justify-center bg-black/50 rounded-lg">

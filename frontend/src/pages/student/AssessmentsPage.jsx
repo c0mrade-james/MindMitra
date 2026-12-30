@@ -35,11 +35,11 @@ const OPTIONS = [
 ];
 
 const severityColor = {
-  minimal: 'bg-teal-600/10 text-teal-700',
-  mild: 'bg-amber-500/10 text-amber-600',
-  moderate: 'bg-amber-500/20 text-amber-700',
-  moderately_severe: 'bg-clay-500/10 text-clay-600',
-  severe: 'bg-clay-500/20 text-clay-600',
+  minimal: 'bg-teal-600/10 dark:bg-sage-400/10 text-teal-700 dark:text-sage-300',
+  mild: 'bg-amber-500/10 dark:bg-amber-400/10 text-amber-600 dark:text-amber-300',
+  moderate: 'bg-amber-500/20 dark:bg-amber-400/15 text-amber-700 dark:text-amber-300',
+  moderately_severe: 'bg-clay-500/10 dark:bg-[#e08b72]/10 text-clay-600 dark:text-[#e08b72]',
+  severe: 'bg-clay-500/20 text-clay-600 dark:text-[#e08b72]',
 };
 
 const AssessmentBlock = ({ title, subtitle, questions, onSubmit, history, type }) => {
@@ -65,8 +65,8 @@ const AssessmentBlock = ({ title, subtitle, questions, onSubmit, history, type }
 
   return (
     <Card>
-      <h2 className="font-display text-lg font-semibold text-teal-900 dark:text-white mb-1">{title}</h2>
-      <p className="text-xs text-teal-600/70 dark:text-white/50 mb-5">{subtitle}</p>
+      <h2 className="font-display text-lg font-semibold text-teal-900 dark:text-sage-100 mb-1">{title}</h2>
+      <p className="text-xs text-teal-600/70 dark:text-sage-400 mb-5">{subtitle}</p>
 
       {result && (
         <div className={`rounded-xl p-4 mb-5 flex items-center gap-3 ${severityColor[result.severity]}`}>
@@ -81,7 +81,7 @@ const AssessmentBlock = ({ title, subtitle, questions, onSubmit, history, type }
       <div className="space-y-5">
         {questions.map((q, i) => (
           <div key={i}>
-            <p className="text-sm font-medium text-teal-800 dark:text-white/90 mb-2">{i + 1}. {q}</p>
+            <p className="text-sm font-medium text-teal-800 dark:text-sage-100/90 mb-2">{i + 1}. {q}</p>
             <div className="flex flex-wrap gap-2">
               {OPTIONS.map((opt) => (
                 <button
@@ -90,8 +90,8 @@ const AssessmentBlock = ({ title, subtitle, questions, onSubmit, history, type }
                   onClick={() => setAnswers((a) => a.map((v, idx) => (idx === i ? opt.value : v)))}
                   className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
                     answers[i] === opt.value
-                      ? 'bg-teal-600 text-white border-teal-600'
-                      : 'border-teal-600/20 text-teal-700 dark:text-white/70 hover:border-teal-600/50'
+                      ? 'bg-teal-600 dark:bg-sage-400 text-white dark:text-ink-950 border-teal-600 dark:border-sage-400/60'
+                      : 'border-teal-600/20 dark:border-white/10 text-teal-700 dark:text-sage-300 hover:border-teal-600/50 dark:hover:border-sage-400/60'
                   }`}
                 >
                   {opt.label}
@@ -105,18 +105,18 @@ const AssessmentBlock = ({ title, subtitle, questions, onSubmit, history, type }
       <button
         onClick={handleSubmit}
         disabled={!allAnswered || submitting}
-        className="btn mt-6 bg-teal-600 hover:bg-teal-700 text-white border-none rounded-xl disabled:opacity-40"
+        className="btn mt-6 bg-teal-600 dark:bg-sage-400 hover:bg-teal-700 dark:hover:bg-sage-300 text-white dark:text-ink-950 border-none rounded-xl disabled:opacity-40"
       >
         {submitting ? <span className="loading loading-spinner loading-sm" /> : 'Submit assessment'}
       </button>
 
       {history.length > 0 && (
-        <div className="mt-8 pt-6 border-t border-teal-600/10">
-          <p className="text-sm font-semibold text-teal-800 dark:text-white/90 mb-3">Previous results</p>
+        <div className="mt-8 pt-6 border-t border-teal-600/10 dark:border-white/[0.06]">
+          <p className="text-sm font-semibold text-teal-800 dark:text-sage-100/90 mb-3">Previous results</p>
           <ul className="space-y-2">
             {history.slice(0, 5).map((h) => (
               <li key={h._id} className="flex items-center justify-between text-sm">
-                <span className="text-teal-700/70 dark:text-white/50">{new Date(h.takenAt).toLocaleDateString()}</span>
+                <span className="text-teal-700/70 dark:text-sage-400">{new Date(h.takenAt).toLocaleDateString()}</span>
                 <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${severityColor[h.severity]}`}>{h.totalScore} · {h.severity.replace('_', ' ')}</span>
               </li>
             ))}
@@ -160,8 +160,8 @@ const AssessmentsPage = () => {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="flex gap-2 mb-6">
-        <button onClick={() => setTab('phq9')} className={`btn btn-sm rounded-full ${tab === 'phq9' ? 'bg-teal-600 text-white border-none' : 'btn-outline border-teal-600/30'}`}>PHQ-9 (Depression)</button>
-        <button onClick={() => setTab('gad7')} className={`btn btn-sm rounded-full ${tab === 'gad7' ? 'bg-teal-600 text-white border-none' : 'btn-outline border-teal-600/30'}`}>GAD-7 (Anxiety)</button>
+        <button onClick={() => setTab('phq9')} className={`btn btn-sm rounded-full ${tab === 'phq9' ? 'bg-teal-600 dark:bg-sage-400 text-white dark:text-ink-950 border-none' : 'btn-outline border-teal-600/30 dark:border-white/15'}`}>PHQ-9 (Depression)</button>
+        <button onClick={() => setTab('gad7')} className={`btn btn-sm rounded-full ${tab === 'gad7' ? 'bg-teal-600 dark:bg-sage-400 text-white dark:text-ink-950 border-none' : 'btn-outline border-teal-600/30 dark:border-white/15'}`}>GAD-7 (Anxiety)</button>
       </div>
 
       {tab === 'phq9' ? (

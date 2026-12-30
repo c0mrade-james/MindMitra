@@ -8,17 +8,99 @@ html {
 }
 
 body {
-  @apply font-body bg-sand-100 text-slate-700;
+  @apply font-body bg-sand-100 text-slate-700 dark:bg-ink-900 dark:text-sage-200;
 }
 
 h1, h2, h3, h4 {
-  @apply font-body text-slate-800;
+  @apply font-body text-slate-800 dark:text-sage-50;
 }
 
 ::selection {
-  @apply bg-amber-400/40;
+  @apply bg-amber-400/40 dark:bg-sage-400/30;
 }
 
 .focus-ring {
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2;
+  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 dark:focus-visible:ring-sage-400 dark:focus-visible:ring-offset-ink-900;
+}
+
+/* Refined dark-mode depth: replace heavy green shadows with subtle layered depth */
+.dark .shadow-card {
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px -14px rgba(0, 0, 0, 0.7);
+}
+
+.dark .shadow-soft {
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.05) inset, 0 18px 40px -20px rgba(0, 0, 0, 0.75);
+}
+
+.dark ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #0a1218;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #1d3540;
+  border-radius: 9999px;
+  border: 2px solid #0a1218;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #294957;
+}
+
+/* Dark-mode calendar (react-datepicker) */
+.dark .react-datepicker {
+  background-color: #12212a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e3efec;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.8);
+}
+
+.dark .react-datepicker__header {
+  background-color: #0e1920;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dark .react-datepicker__current-month,
+.dark .react-datepicker__day-name,
+.dark .react-datepicker-time__header {
+  color: #cfe0dc;
+}
+
+.dark .react-datepicker__day {
+  color: #e3efec;
+}
+
+.dark .react-datepicker__day:hover {
+  background-color: #1d3540;
+  border-radius: 0.5rem;
+}
+
+.dark .react-datepicker__day--selected,
+.dark .react-datepicker__day--keyboard-selected {
+  background-color: #5fb8a4;
+  color: #06110f;
+  border-radius: 0.5rem;
+}
+
+.dark .react-datepicker__day--disabled {
+  color: #50746e;
+}
+
+.dark .react-datepicker__day--outside-month {
+  color: #50746e;
+}
+
+.dark .react-datepicker__triangle {
+  display: none;
+}
+
+.dark select option {
+  background-color: #12212a;
+  color: #e3efec;
 }

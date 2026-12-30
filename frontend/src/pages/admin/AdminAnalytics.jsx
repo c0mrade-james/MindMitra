@@ -42,13 +42,13 @@ const AdminAnalytics = () => {
 
   return (
     <div className="space-y-6 max-w-6xl">
-      <h1 className="font-display text-2xl font-semibold text-teal-900 dark:text-white">Admin Analytics</h1>
+      <h1 className="font-display text-2xl font-semibold text-teal-900 dark:text-sage-100">Admin Analytics</h1>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Total users" value={overview.totalUsers} icon={Users} />
         <StatCard label="Appointments" value={overview.totalAppointments} icon={CalendarDays} />
         <StatCard label="Forum posts" value={overview.totalPosts} icon={MessageSquare} />
-        <StatCard label="Open emergency alerts" value={overview.openAlerts} icon={AlertTriangle} accent="text-clay-600" />
+        <StatCard label="Open emergency alerts" value={overview.openAlerts} icon={AlertTriangle} accent="text-clay-600 dark:text-[#e08b72]" />
       </div>
       <div className="grid sm:grid-cols-3 gap-4">
         <StatCard label="Students" value={overview.students} icon={Users} />
@@ -58,7 +58,7 @@ const AdminAnalytics = () => {
 
       <div className="grid lg:grid-cols-2 gap-6">
         <Card>
-          <h2 className="font-display font-semibold text-teal-900 dark:text-white mb-4">Depression & Anxiety Trend (avg score)</h2>
+          <h2 className="font-display font-semibold text-teal-900 dark:text-sage-100 mb-4">Depression & Anxiety Trend (avg score)</h2>
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={assessments.phq9.map((p, i) => ({ date: p._id.slice(5), phq9: p.avgScore, gad7: assessments.gad7[i]?.avgScore }))}>
               <CartesianGrid strokeDasharray="3 3" stroke="#1F4B4310" />
@@ -73,7 +73,7 @@ const AdminAnalytics = () => {
         </Card>
 
         <Card>
-          <h2 className="font-display font-semibold text-teal-900 dark:text-white mb-4">Appointments by status</h2>
+          <h2 className="font-display font-semibold text-teal-900 dark:text-sage-100 mb-4">Appointments by status</h2>
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={appointments}>
               <CartesianGrid strokeDasharray="3 3" stroke="#1F4B4310" />
@@ -86,7 +86,7 @@ const AdminAnalytics = () => {
         </Card>
 
         <Card>
-          <h2 className="font-display font-semibold text-teal-900 dark:text-white mb-4">Forum activity (30 days)</h2>
+          <h2 className="font-display font-semibold text-teal-900 dark:text-sage-100 mb-4">Forum activity (30 days)</h2>
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={forumActivity}>
               <CartesianGrid strokeDasharray="3 3" stroke="#1F4B4310" />
@@ -99,7 +99,7 @@ const AdminAnalytics = () => {
         </Card>
 
         <Card>
-          <h2 className="font-display font-semibold text-teal-900 dark:text-white mb-4">Emergency alerts by source</h2>
+          <h2 className="font-display font-semibold text-teal-900 dark:text-sage-100 mb-4">Emergency alerts by source</h2>
           <ResponsiveContainer width="100%" height={260}>
             <PieChart>
               <Pie data={emergencyStats.bySource} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
@@ -113,15 +113,15 @@ const AdminAnalytics = () => {
       </div>
 
       <Card>
-        <h2 className="font-display font-semibold text-teal-900 dark:text-white mb-4 flex items-center gap-2"><Library className="w-4 h-4" /> Top resources</h2>
+        <h2 className="font-display font-semibold text-teal-900 dark:text-sage-100 mb-4 flex items-center gap-2"><Library className="w-4 h-4" /> Top resources</h2>
         {resourceUsage.length === 0 ? (
-          <p className="text-sm text-teal-600/60">No resource usage data yet.</p>
+          <p className="text-sm text-teal-600/60 dark:text-sage-400">No resource usage data yet.</p>
         ) : (
           <ul className="space-y-2">
             {resourceUsage.map((r) => (
               <li key={r._id} className="flex justify-between text-sm">
-                <span className="text-teal-800 dark:text-white/80">{r.title}</span>
-                <span className="text-xs text-teal-600/60">{r.downloadCount} downloads · {r.viewCount} views</span>
+                <span className="text-teal-800 dark:text-sage-200">{r.title}</span>
+                <span className="text-xs text-teal-600/60 dark:text-sage-400">{r.downloadCount} downloads · {r.viewCount} views</span>
               </li>
             ))}
           </ul>

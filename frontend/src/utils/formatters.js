@@ -21,9 +21,9 @@ export const formatRelativeTime = (date) => {
 export const severityLabel = (severity) => (severity || '').replace(/_/g, ' ');
 
 export const riskColor = {
-  high: 'bg-clay-500/10 text-clay-600',
-  medium: 'bg-amber-500/10 text-amber-600',
-  low: 'bg-teal-600/10 text-teal-700',
+  high: 'bg-clay-500/10 dark:bg-[#e08b72]/10 text-clay-600 dark:text-[#e08b72]',
+  medium: 'bg-amber-500/10 dark:bg-amber-400/10 text-amber-600 dark:text-amber-300',
+  low: 'bg-teal-600/10 dark:bg-sage-400/10 text-teal-700 dark:text-sage-300',
 };
 
 export const truncate = (str, len = 100) => (str && str.length > len ? `${str.slice(0, len)}…` : str);
