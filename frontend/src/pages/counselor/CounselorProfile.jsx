@@ -122,7 +122,7 @@ const CounselorProfile = () => {
         specialization: form.specialization,
         languages: form.languages.split(',').map((s) => s.trim()).filter(Boolean),
         yearsOfExperience: Number(form.yearsOfExperience),
-        slotDurationMinutes: Number(form.slotDurationMinutes),
+        slotDurationMinutes: 30,
         consultationFee: Number(form.consultationFee),
         latitude: parseCoord(form.latitude),
         longitude: parseCoord(form.longitude),
@@ -226,7 +226,7 @@ const CounselorProfile = () => {
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-teal-800 dark:text-white/90">Start time</label>
               <input type="time" value={form.workingHours.start} onChange={(e) => setForm({ ...form, workingHours: { ...form.workingHours, start: e.target.value } })} className="focus-ring rounded-xl border border-teal-600/20 bg-white px-3 py-2 text-sm" />
@@ -235,8 +235,8 @@ const CounselorProfile = () => {
               <label className="text-sm font-medium text-teal-800 dark:text-white/90">End time</label>
               <input type="time" value={form.workingHours.end} onChange={(e) => setForm({ ...form, workingHours: { ...form.workingHours, end: e.target.value } })} className="focus-ring rounded-xl border border-teal-600/20 bg-white px-3 py-2 text-sm" />
             </div>
-            <Input label="Slot length (min)" type="number" min="10" step="5" value={form.slotDurationMinutes} onChange={(e) => setForm({ ...form, slotDurationMinutes: e.target.value })} />
           </div>
+          <p className="text-xs text-teal-600/60 dark:text-white/50">Each session slot is 30 minutes.</p>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <Input label="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />

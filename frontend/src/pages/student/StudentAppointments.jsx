@@ -9,6 +9,7 @@ import { recommendationApi } from '../../services/recommendation.api';
 import Rating from '../../components/forms/Rating';
 import { userApi } from '../../services/user.api';
 import { useAuth } from '../../contexts/AuthContext';
+import { useSocket } from '../../contexts/SocketContext';
 import Card from '../../components/shared/Card';
 import EmptyState from '../../components/shared/EmptyState';
 import TextArea from '../../components/forms/TextArea';
@@ -16,6 +17,7 @@ import TextArea from '../../components/forms/TextArea';
 const statusStyle = {
   pending: 'bg-amber-500/10 text-amber-600',
   approved: 'bg-teal-600/10 text-teal-700',
+  in_session: 'bg-amber-500/15 text-amber-700',
   completed: 'bg-teal-600/20 text-teal-800',
   cancelled: 'bg-teal-600/5 text-teal-600/50',
   rejected: 'bg-clay-500/10 text-clay-600',
@@ -35,6 +37,7 @@ const DateInput = forwardRef(({ value, onClick }, ref) => (
 
 const StudentAppointments = () => {
   const { user, setUser } = useAuth();
+  const { socket } = useSocket();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const preselectedCounselorId = searchParams.get('counselor');
@@ -70,6 +73,15 @@ const StudentAppointments = () => {
   };
 
   useEffect(() => { load(); }, []);
+
+  useEffect(() => {
+    if (!socket) return undefined;
+    const handleNotification = (notification) => {
+      if (!notification || notification.type === 'appointment') load();
+    };
+    socket.on('notification:new', handleNotification);
+    return () => socket.off('notification:new', handleNotification);
+  }, [socket]);
 
   useEffect(() => {
     setCityInput(user?.location?.city || '');
@@ -233,6 +245,17 @@ const StudentAppointments = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (form.preferredDate && form.timeSlot) {
+      const [sh, sm] = form.timeSlot.split('-')[0].split(':').map(Number);
+      const slotStart = new Date(form.preferredDate);
+      slotStart.setHours(sh, sm, 0, 0);
+      if (Number.isNaN(slotStart.getTime()) || slotStart.getTime() <= Date.now()) {
+        toast.error('This slot is in the past. Please choose a future available slot.');
+        setForm((prev) => ({ ...prev, timeSlot: '' }));
+        fetchAvailability(form.counselor, form.preferredDate);
+        return;
+      }
+    }
     const selected = counselors.find((c) => c._id === form.counselor);
     const fee = selected?.counselorProfile?.consultationFee || 0;
     const booking = {
@@ -500,7 +523,7 @@ const StudentAppointments = () => {
                   <option value="">Select a time slot</option>
                   {availability.slots.map((slot) => (
                     <option key={slot.slot} value={slot.slot} disabled={!slot.available}>
-                      {slot.slot}{!slot.available ? ' (booked)' : ''}
+                      {slot.slot}{!slot.available ? (slot.past ? ' (past)' : ' (booked)') : ''}
                     </option>
                   ))}
                 </select>
@@ -546,7 +569,15 @@ const StudentAppointments = () => {
                 )}
               </div>
               <div className="flex items-center gap-3">
-                <span className={`text-xs px-2.5 py-1 rounded-full capitalize font-medium ${statusStyle[a.status]}`}>{a.status}</span>
+                <span className={`text-xs px-2.5 py-1 rounded-full capitalize font-medium ${statusStyle[a.status]}`}>{(a.status || '').replace('_', ' ')}</span>
+                {a.status === 'in_session' && a.sessionId && (
+                  <button
+                    onClick={() => navigate(`/session/${a.sessionId}`)}
+                    className="btn btn-sm bg-teal-600 hover:bg-teal-700 text-white border-none rounded-full"
+                  >
+                    Join session
+                  </button>
+                )}
                 {a.status === 'pending' && (
                   <>
                     <button onClick={() => handleCancel(a._id)} className="text-xs text-clay-600 hover:underline">Cancel</button>

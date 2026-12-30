@@ -7,6 +7,7 @@ const ApiResponse = require('../utils/ApiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 const { APPOINTMENT_STATUS } = require('../utils/constants');
 const { emitToUser } = require('../socket');
+const { validateBookingSlot } = require('../services/availability.service');
 const crypto = require('crypto');
 
 const createAppointment = asyncHandler(async (req, res) => {
@@ -26,21 +27,11 @@ const createAppointment = asyncHandler(async (req, res) => {
   const paymentMethod = fee > 0 ? String(req.body.paymentMethod || 'card').trim() : '';
   const paymentId = fee > 0 ? `PAY-${crypto.randomBytes(6).toString('hex').toUpperCase()}` : '';
 
-  // Server-side double-booking guard — the frontend only shows free slots,
-  // but a race (two tabs, slow network) could still submit a taken one.
-  const dayStart = new Date(preferredDate);
-  dayStart.setHours(0, 0, 0, 0);
-  const dayEnd = new Date(preferredDate);
-  dayEnd.setHours(23, 59, 59, 999);
-
-  const clash = await Appointment.findOne({
-    counselor,
-    timeSlot,
-    preferredDate: { $gte: dayStart, $lte: dayEnd },
-    status: { $in: [APPOINTMENT_STATUS.PENDING, APPOINTMENT_STATUS.APPROVED] },
-  });
-  if (clash) {
-    throw new ApiError(StatusCodes.CONFLICT, 'That slot was just booked by someone else — please pick another.');
+  // Server-side validation: slot must be an offered 30-minute slot in the
+  // future, on a working day, and not already booked.
+  const slotCheck = await validateBookingSlot(counselorUser, preferredDate, timeSlot);
+  if (!slotCheck.ok) {
+    throw new ApiError(StatusCodes.CONFLICT, slotCheck.message);
   }
 
   const appointment = await Appointment.create({
@@ -224,21 +215,12 @@ const rescheduleMyAppointment = asyncHandler(async (req, res) => {
     throw new ApiError(StatusCodes.BAD_REQUEST, 'Only pending appointments can be rescheduled');
   }
 
-  const dayStart = new Date(preferredDate);
-  dayStart.setHours(0, 0, 0, 0);
-  const dayEnd = new Date(preferredDate);
-  dayEnd.setHours(23, 59, 59, 999);
+  const counselorUser = await User.findById(appointment.counselor).select('counselorProfile');
+  const slotCheck = await validateBookingSlot(counselorUser, preferredDate, timeSlot, appointment._id);
+  if (!slotCheck.ok) {
+    throw new ApiError(StatusCodes.CONFLICT, slotCheck.message);
+  }
 
-  const clash = await Appointment.findOne({
-    _id: { $ne: appointment._id },
-    counselor: appointment.counselor,
-    timeSlot,
-    preferredDate: { $gte: dayStart, $lte: dayEnd },
-    status: { $in: [APPOINTMENT_STATUS.PENDING, APPOINTMENT_STATUS.APPROVED] },
-  });
-  if (clash) throw new ApiError(StatusCodes.CONFLICT, 'That slot is already taken — please pick another.');
-
-  const counselorUser = await User.findById(appointment.counselor).select('counselorProfile.consultationFee');
   const fee = counselorUser?.counselorProfile?.consultationFee || appointment.consultationFee || 0;
   if (fee > 0 && appointment.paymentStatus !== 'paid') {
     if (!req.body.paid) {
