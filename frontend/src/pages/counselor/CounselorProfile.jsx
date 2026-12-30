@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Save, MapPin } from 'lucide-react';
+import { Save, MapPin, Star } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { userApi } from '../../services/user.api';
 import { authApi } from '../../services/auth.api';
@@ -10,6 +10,12 @@ import TextArea from '../../components/forms/TextArea';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MODES = ['online', 'offline', 'phone'];
+const SPECIALIZATION_KEYWORDS = [
+  'Anxiety', 'Depression', 'Stress', 'Exam Stress', 'Academic Pressure', 'Sleep Issues',
+  'Relationships', 'Family Conflict', 'Grief', 'Trauma', 'Self-Esteem', 'Anger Management',
+  'Panic Attacks', 'Social Anxiety', 'OCD', 'ADHD', 'Loneliness', 'Career Counseling',
+  'Substance Use', 'Eating Disorders',
+];
 
 const parseCoord = (value) => {
   if (value === '' || value === null || value === undefined) return null;
@@ -20,22 +26,24 @@ const parseCoord = (value) => {
 const CounselorProfile = () => {
   const { setUser } = useAuth();
   const [form, setForm] = useState({
-    qualification: '', specialization: '', yearsOfExperience: 0, languages: '', bio: '',
+    qualification: '', specialization: [], yearsOfExperience: 0, languages: '', bio: '',
     consultationModes: [], workingDays: [], workingHours: { start: '09:00', end: '17:00' },
     slotDurationMinutes: 30, consultationFee: 0, phone: '', officeLocation: '', meetingLink: '',
     city: '', state: '', pincode: '', latitude: '', longitude: '',
   });
+  const [rating, setRating] = useState({ averageRating: 0, ratingCount: 0 });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [locating, setLocating] = useState(false);
 
   useEffect(() => {
-    authApi.me().then((res) => {
-      const p = res.data.data.counselorProfile || {};
+    authApi.me().then(async (res) => {
+      const me = res.data.data;
+      const p = me.counselorProfile || {};
       setForm((f) => ({
         ...f,
         ...p,
-        specialization: (p.specialization || []).join(', '),
+        specialization: Array.isArray(p.specialization) ? p.specialization : [],
         languages: (p.languages || []).join(', '),
         workingHours: p.workingHours || { start: '09:00', end: '17:00' },
         city: p.city || '',
@@ -44,8 +52,20 @@ const CounselorProfile = () => {
         latitude: p.latitude ?? '',
         longitude: p.longitude ?? '',
       }));
+      try {
+        const profileRes = await userApi.getCounselorProfile(me._id);
+        const cp = profileRes.data?.data?.counselorProfile || {};
+        setRating({
+          averageRating: cp.averageRating || 0,
+          ratingCount: cp.ratingCount || 0,
+        });
+      } catch {
+        // Rating summary is optional; the form still works without it.
+      }
     }).finally(() => setLoading(false));
   }, []);
+
+  const specializationOptions = [...new Set([...SPECIALIZATION_KEYWORDS, ...form.specialization])];
 
   const toggleArrayField = (field, value) => {
     setForm((f) => ({
@@ -99,7 +119,7 @@ const CounselorProfile = () => {
     try {
       const payload = {
         ...form,
-        specialization: form.specialization.split(',').map((s) => s.trim()).filter(Boolean),
+        specialization: form.specialization,
         languages: form.languages.split(',').map((s) => s.trim()).filter(Boolean),
         yearsOfExperience: Number(form.yearsOfExperience),
         slotDurationMinutes: Number(form.slotDurationMinutes),
@@ -123,9 +143,59 @@ const CounselorProfile = () => {
     <div className="max-w-2xl space-y-6">
       <h1 className="font-display text-xl font-semibold text-teal-900 dark:text-white">My Profile</h1>
       <Card>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold text-teal-900 dark:text-white">Profile summary</p>
+            <p className="text-xs text-teal-600/70 dark:text-white/50 mt-0.5">Your rating and specialization keywords are shown to students.</p>
+          </div>
+          <div className="flex items-center gap-1.5 text-sm">
+            <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+            <span className="font-semibold text-teal-900 dark:text-white">
+              {rating.averageRating > 0 ? rating.averageRating.toFixed(1) : 'No rating yet'}
+            </span>
+            {rating.ratingCount > 0 && (
+              <span className="text-xs text-teal-600/70 dark:text-white/60">({rating.ratingCount} {rating.ratingCount === 1 ? 'review' : 'reviews'})</span>
+            )}
+          </div>
+        </div>
+        <div className="mt-4">
+          <p className="text-xs font-medium text-teal-700 dark:text-white/70 mb-2">Specializes in</p>
+          {form.specialization.length === 0 ? (
+            <p className="text-xs text-teal-600/60 dark:text-white/50">No specialization keywords selected yet.</p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {form.specialization.map((s) => (
+                <span key={s} className="text-xs px-2.5 py-1 rounded-full bg-teal-600/10 text-teal-700 dark:text-white/80">{s}</span>
+              ))}
+            </div>
+          )}
+        </div>
+      </Card>
+      <Card>
         <form onSubmit={handleSave} className="space-y-4">
           <Input label="Qualification" placeholder="e.g. M.Phil Clinical Psychology" value={form.qualification} onChange={(e) => setForm({ ...form, qualification: e.target.value })} />
-          <Input label="Specialization (comma separated)" placeholder="Anxiety, Exam stress, Sleep" value={form.specialization} onChange={(e) => setForm({ ...form, specialization: e.target.value })} />
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-teal-800 dark:text-white/90">Specialization keywords</label>
+            <div className="flex flex-wrap gap-2">
+              {specializationOptions.map((keyword) => (
+                <button
+                  type="button"
+                  key={keyword}
+                  onClick={() => toggleArrayField('specialization', keyword)}
+                  className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                    form.specialization.includes(keyword)
+                      ? 'bg-teal-600 text-white border-teal-600'
+                      : 'border-teal-600/20 text-teal-700 dark:text-white/80'
+                  }`}
+                >
+                  {keyword}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-teal-600/60 dark:text-white/50">
+              Select topics you help with — e.g. anxiety, depression, exam stress.
+            </p>
+          </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <Input label="Years of experience" type="number" min="0" value={form.yearsOfExperience} onChange={(e) => setForm({ ...form, yearsOfExperience: e.target.value })} />
             <Input label="Languages (comma separated)" placeholder="English, Hindi" value={form.languages} onChange={(e) => setForm({ ...form, languages: e.target.value })} />

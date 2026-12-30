@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import toast from 'react-hot-toast';
@@ -35,6 +35,7 @@ const DateInput = forwardRef(({ value, onClick }, ref) => (
 
 const StudentAppointments = () => {
   const { user, setUser } = useAuth();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const preselectedCounselorId = searchParams.get('counselor');
   const [appointments, setAppointments] = useState([]);
@@ -177,21 +178,26 @@ const StudentAppointments = () => {
 
   // Pre-fill form when rescheduling
   useEffect(() => {
-    if (rescheduleId) {
-      const appointment = appointments.find((a) => a._id === rescheduleId);
-      if (appointment) {
-        setForm({
-          counselor: appointment.counselor.toString(),
-          preferredDate: new Date(appointment.preferredDate),
-          timeSlot: appointment.timeSlot,
-          consultationMode: appointment.consultationMode,
-          reason: appointment.reason,
-        });
-        setAvailability({ slots: [], reason: null, loading: false });
-      }
-      setRescheduleId('');
+    if (!rescheduleId) return;
+    const appointment = appointments.find((a) => a._id === rescheduleId);
+    if (appointment) {
+      setForm({
+        counselor: appointment.counselor.toString(),
+        preferredDate: new Date(appointment.preferredDate),
+        timeSlot: appointment.timeSlot,
+        consultationMode: appointment.consultationMode,
+        reason: appointment.reason,
+      });
+      setAvailability({ slots: [], reason: null, loading: false });
     }
   }, [rescheduleId, appointments]);
+
+  const closeForm = () => {
+    setShowForm(false);
+    setRescheduleId('');
+    setForm({ counselor: '', preferredDate: null, timeSlot: '', consultationMode: 'online', reason: '' });
+    setAvailability({ slots: [], reason: null, loading: false });
+  };
 
   const fetchAvailability = async (counselorId, dateValue) => {
     if (!counselorId || !dateValue) {
@@ -227,40 +233,47 @@ const StudentAppointments = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const selected = counselors.find((c) => c._id === form.counselor);
+    const fee = selected?.counselorProfile?.consultationFee || 0;
+    const booking = {
+      counselor: form.counselor,
+      preferredDate: form.preferredDate,
+      timeSlot: form.timeSlot,
+      consultationMode: form.consultationMode,
+      reason: form.reason,
+    };
+
+    const existing = rescheduleId ? appointments.find((a) => a._id === rescheduleId) : null;
+    const needsPayment = fee > 0 && (!rescheduleId || existing?.paymentStatus !== 'paid');
+
+    if (needsPayment) {
+      const pending = {
+        booking,
+        fee,
+        counselorName: selected?.name || 'Counselor',
+        counselorSpecialization: selected?.counselorProfile?.specialization || [],
+        rescheduleId: rescheduleId || '',
+      };
+      try {
+        sessionStorage.setItem('mindmitra_pending_payment', JSON.stringify(pending));
+      } catch {
+        // Fall back to router state if storage is unavailable.
+      }
+      navigate('/dashboard/student/payment', { state: pending });
+      return;
+    }
+
     setSubmitting(true);
     try {
       if (rescheduleId) {
-        // Reschedule existing appointment
-        const selected = counselors.find((c) => c._id === form.counselor);
-        if (selected?.counselorProfile?.consultationFee > 0) {
-          const confirmPay = window.confirm(`This counselor requires a fee of ${selected.counselorProfile.consultationFee}. Mark as paid to proceed?`);
-          if (!confirmPay) throw new Error('Payment required');
-          await appointmentApi.reschedule(rescheduleId, { ...form, paid: true });
-        } else {
-          await appointmentApi.reschedule(rescheduleId, form);
-        }
+        await appointmentApi.reschedule(rescheduleId, booking);
         toast.success('Appointment rescheduled');
-        setForm({ counselor: '', preferredDate: null, timeSlot: '', consultationMode: 'online', reason: '' });
-        setAvailability({ slots: [], reason: null, loading: false });
-        setShowForm(false);
-        setRescheduleId('');
-        load();
       } else {
-        // Create new appointment
-        const selected = counselors.find((c) => c._id === form.counselor);
-        if (selected?.counselorProfile?.consultationFee > 0) {
-          const confirmPay = window.confirm(`This counselor requires a fee of ${selected.counselorProfile.consultationFee}. Mark as paid to proceed?`);
-          if (!confirmPay) throw new Error('Payment required');
-          await appointmentApi.create({ ...form, paid: true });
-        } else {
-          await appointmentApi.create(form);
-        }
+        await appointmentApi.create(booking);
         toast.success('Appointment requested');
-        setForm({ counselor: '', preferredDate: null, timeSlot: '', consultationMode: 'online', reason: '' });
-        setAvailability({ slots: [], reason: null, loading: false });
-        setShowForm(false);
-        load();
       }
+      closeForm();
+      load();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to request appointment');
     } finally {
@@ -294,9 +307,9 @@ const StudentAppointments = () => {
     <div className="max-w-2xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-xl font-semibold text-teal-900 dark:text-white">Appointments</h1>
-        <button onClick={() => setShowForm((s) => !s)} className="btn btn-sm bg-teal-600 hover:bg-teal-700 text-white border-none rounded-full gap-1">
+        <button onClick={() => (showForm ? closeForm() : setShowForm(true))} className="btn btn-sm bg-teal-600 hover:bg-teal-700 text-white border-none rounded-full gap-1">
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-          {showForm ? 'Cancel' : rescheduleId ? 'Reschedule' : 'Request appointment'}
+          {showForm ? 'Cancel' : 'Request appointment'}
         </button>
       </div>
 
@@ -526,13 +539,18 @@ const StudentAppointments = () => {
                 <p className="font-semibold text-sm text-teal-900 dark:text-white">{a.counselor?.name}</p>
                 <p className="text-xs text-teal-600/70">{new Date(a.preferredDate).toLocaleDateString()} · {a.timeSlot}</p>
                 <p className="text-xs text-teal-700/60 mt-1 max-w-xs">{a.reason}</p>
+                {a.consultationFee > 0 && (
+                  <p className="text-xs text-teal-600/70 mt-1">
+                    Fee: ₹{a.consultationFee} · {a.paymentStatus === 'paid' ? `Paid${a.paymentMethod ? ` (${a.paymentMethod})` : ''}` : 'Payment pending'}
+                  </p>
+                )}
               </div>
               <div className="flex items-center gap-3">
                 <span className={`text-xs px-2.5 py-1 rounded-full capitalize font-medium ${statusStyle[a.status]}`}>{a.status}</span>
                 {a.status === 'pending' && (
                   <>
                     <button onClick={() => handleCancel(a._id)} className="text-xs text-clay-600 hover:underline">Cancel</button>
-                    <button onClick={() => setForm((prev) => ({ ...prev, _rescheduleId: a._id }))} className="text-xs text-teal-600 hover:underline ml-2">Reschedule</button>
+                    <button onClick={() => { setRescheduleId(a._id); setShowForm(true); }} className="text-xs text-teal-600 hover:underline ml-2">Reschedule</button>
                   </>
                 )}
               </div>

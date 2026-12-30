@@ -11,5 +11,6 @@ export const userApi = {
   updateMyCounselorProfile: (data) => axiosInstance.patch('/users/me/counselor-profile', data),
   reverseGeocode: (latitude, longitude) => axiosInstance.get('/users/reverse-geocode', { params: { latitude, longitude } }),
   getCounselors: () => axiosInstance.get('/users/counselors'),
+  getCounselorProfile: (id) => axiosInstance.get(`/users/counselors/${id}`),
   getCounselorAvailability: (id, date) => axiosInstance.get(`/users/counselors/${id}/availability`, { params: { date } }),
 };

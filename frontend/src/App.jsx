@@ -25,6 +25,7 @@ import AssessmentsPage from './pages/student/AssessmentsPage';
 import MoodPage from './pages/student/MoodPage';
 import JournalPage from './pages/student/JournalPage';
 import StudentAppointments from './pages/student/StudentAppointments';
+import PaymentPage from './pages/student/PaymentPage';
 import ForumPage from './pages/student/ForumPage';
 import ResourcesPage from './pages/student/ResourcesPage';
 
@@ -76,6 +77,7 @@ function App() {
                     <Route path="/dashboard/student/mood" element={<MoodPage />} />
                     <Route path="/dashboard/student/journal" element={<JournalPage />} />
                     <Route path="/dashboard/student/appointments" element={<StudentAppointments />} />
+                    <Route path="/dashboard/student/payment" element={<PaymentPage />} />
                     <Route path="/dashboard/student/forum" element={<ForumPage />} />
                     <Route path="/dashboard/student/resources" element={<ResourcesPage />} />
                   </Route>

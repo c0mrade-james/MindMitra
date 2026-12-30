@@ -23,6 +23,8 @@ const createAppointment = asyncHandler(async (req, res) => {
     // student must pay before booking
     throw new ApiError(StatusCodes.PAYMENT_REQUIRED, 'This counselor requires payment to book an appointment');
   }
+  const paymentMethod = fee > 0 ? String(req.body.paymentMethod || 'card').trim() : '';
+  const paymentId = fee > 0 ? `PAY-${crypto.randomBytes(6).toString('hex').toUpperCase()}` : '';
 
   // Server-side double-booking guard — the frontend only shows free slots,
   // but a race (two tabs, slow network) could still submit a taken one.
@@ -41,7 +43,19 @@ const createAppointment = asyncHandler(async (req, res) => {
     throw new ApiError(StatusCodes.CONFLICT, 'That slot was just booked by someone else — please pick another.');
   }
 
-  const appointment = await Appointment.create({ student: req.user._id, counselor, preferredDate, timeSlot, consultationMode, reason });
+  const appointment = await Appointment.create({
+    student: req.user._id,
+    counselor,
+    preferredDate,
+    timeSlot,
+    consultationMode,
+    reason,
+    consultationFee: fee,
+    paymentStatus: fee > 0 ? 'paid' : 'unpaid',
+    paymentMethod,
+    paymentId,
+    paidAt: fee > 0 ? new Date() : null,
+  });
 
   await Notification.create({
     user: counselor,
@@ -223,6 +237,19 @@ const rescheduleMyAppointment = asyncHandler(async (req, res) => {
     status: { $in: [APPOINTMENT_STATUS.PENDING, APPOINTMENT_STATUS.APPROVED] },
   });
   if (clash) throw new ApiError(StatusCodes.CONFLICT, 'That slot is already taken — please pick another.');
+
+  const counselorUser = await User.findById(appointment.counselor).select('counselorProfile.consultationFee');
+  const fee = counselorUser?.counselorProfile?.consultationFee || appointment.consultationFee || 0;
+  if (fee > 0 && appointment.paymentStatus !== 'paid') {
+    if (!req.body.paid) {
+      throw new ApiError(StatusCodes.PAYMENT_REQUIRED, 'This counselor requires payment to reschedule an appointment');
+    }
+    appointment.consultationFee = fee;
+    appointment.paymentStatus = 'paid';
+    appointment.paymentMethod = String(req.body.paymentMethod || 'card').trim();
+    appointment.paymentId = `PAY-${crypto.randomBytes(6).toString('hex').toUpperCase()}`;
+    appointment.paidAt = new Date();
+  }
 
   appointment.preferredDate = preferredDate;
   appointment.timeSlot = timeSlot;
